@@ -40,6 +40,13 @@ export function FloatingCartBar() {
                 <Truck className="w-3.5 h-3.5 text-[#E31837] flex-shrink-0" />
                 <span className="truncate">Free Shipping above ₹999</span>
               </>
+            ) : cart.subtotal <= 500 ? (
+              <>
+                <Gift className="w-3.5 h-3.5 text-[#16A34A] flex-shrink-0" />
+                <span className="truncate">
+                  Test Drop Free Ship • Add <span className="text-[#E31837] font-extrabold">{formatINR(remainingForFreeShip)}</span> for 10% OFF
+                </span>
+              </>
             ) : remainingForFreeShip > 0 ? (
               <>
                 <Gift className="w-3.5 h-3.5 text-[#E31837] flex-shrink-0" />

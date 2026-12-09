@@ -72,6 +72,7 @@ async function getFullCart(db: D1Database, cartId: string, couponCode?: string |
 
   let discount = 0;
   let appliedCoupon: any = null;
+  let couponError: string | null = null;
 
   if (couponCode) {
     const coupon = await db
@@ -79,19 +80,22 @@ async function getFullCart(db: D1Database, cartId: string, couponCode?: string |
       .bind(couponCode.toUpperCase())
       .first<any>();
 
-    if (coupon) {
-      if (!coupon.minimum_order_amount || subtotal >= coupon.minimum_order_amount) {
-        if (coupon.discount_type === "percentage") {
-          discount = Math.round((subtotal * coupon.discount_value) / 100);
-        } else {
-          discount = Math.min(coupon.discount_value, subtotal);
-        }
-        appliedCoupon = {
-          code: coupon.code,
-          description: coupon.description,
-          discount,
-        };
+    if (!coupon) {
+      couponError = `Coupon "${couponCode.toUpperCase()}" is invalid or expired.`;
+    } else if (coupon.minimum_order_amount && subtotal < coupon.minimum_order_amount) {
+      const minRupees = Math.round(coupon.minimum_order_amount / 100);
+      couponError = `${coupon.code} requires a minimum bag total of ₹${minRupees.toLocaleString("en-IN")}.`;
+    } else {
+      if (coupon.discount_type === "percentage") {
+        discount = Math.round((subtotal * coupon.discount_value) / 100);
+      } else {
+        discount = Math.min(coupon.discount_value, subtotal);
       }
+      appliedCoupon = {
+        code: coupon.code,
+        description: coupon.description,
+        discount,
+      };
     }
   }
 
@@ -105,6 +109,7 @@ async function getFullCart(db: D1Database, cartId: string, couponCode?: string |
     shipping,
     discount,
     appliedCoupon,
+    couponError,
     total,
     freeShippingThreshold: freeThreshold,
     amountToFreeShipping: Math.max(0, freeThreshold - subtotal),

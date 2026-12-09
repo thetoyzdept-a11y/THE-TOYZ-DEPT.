@@ -176,7 +176,7 @@ export function Header() {
       </div>
 
       {/* ── Main Navigation Header ───────────────────────────────────── */}
-      <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-xs transition-all">
+      <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm transition-all">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16 gap-3">
             {/* Left: Mobile Trigger + Brand Icon & Name */}
@@ -393,24 +393,24 @@ export function Header() {
           </div>
         </div>
 
-        {/* ── Category Icon Bar Strip (Just like Dawbu) ──────────────── */}
+        {/* ── Category Icon Bar Strip ──────────────────────────────────── */}
         <div className="border-t border-gray-100 bg-white">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-start sm:justify-center gap-5 sm:gap-8 overflow-x-auto no-scrollbar py-2.5">
+            <div className="flex items-center justify-start sm:justify-center gap-4 sm:gap-7 overflow-x-auto no-scrollbar py-2">
               {CATEGORY_STRIP.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.label}
                     to={item.to}
-                    className="flex flex-col items-center gap-1 flex-shrink-0 group cursor-pointer"
+                    className="flex flex-col items-center gap-1 flex-shrink-0 group cursor-pointer min-w-[60px]"
                   >
                     <div
-                      className={`w-10 h-10 rounded-xl ${item.badgeBg} flex items-center justify-center border border-gray-200/70 group-hover:scale-105 group-hover:border-[#E31837]/40 transition-all shadow-xs`}
+                      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl ${item.badgeBg} flex items-center justify-center border border-gray-200/70 group-hover:scale-105 group-hover:border-[#E31837]/40 transition-all shadow-sm`}
                     >
-                      <Icon className="w-5 h-5" />
+                      <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <span className="font-display font-semibold text-[11px] text-gray-700 group-hover:text-[#E31837] whitespace-nowrap">
+                    <span className="font-display font-semibold text-[10px] sm:text-[11px] text-gray-700 group-hover:text-[#E31837] whitespace-nowrap">
                       {item.label}
                     </span>
                   </Link>
@@ -423,7 +423,7 @@ export function Header() {
 
       {/* ── Search Modal Overlay ─────────────────────────────────────── */}
       {searchOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-16 px-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-16 px-4">
           <div className="bg-white rounded-2xl border border-gray-200 shadow-brutal-xl w-full max-w-2xl p-6 relative animate-scale-in">
             <button
               onClick={() => setSearchOpen(false)}
@@ -518,7 +518,7 @@ export function Header() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative w-full max-w-xs bg-white h-full shadow-brutal-xl flex flex-col justify-between p-6 z-10 overflow-y-auto">

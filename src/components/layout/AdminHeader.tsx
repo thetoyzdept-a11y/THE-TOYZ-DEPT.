@@ -86,9 +86,9 @@ export function AdminHeader({
     <>
       {/* ── Sticky Master Admin Header ───────────────────────────────── */}
       <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b-2 border-ink shadow-sm transition-all select-none">
-        {/* Tier 1: Brand & Top Utilities (48px) */}
+        {/* Tier 1: Brand & Top Utilities (56px) */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-13 sm:h-14 gap-3">
+          <div className="flex items-center justify-between h-14 gap-3">
             {/* Left: Brand Identity */}
             <div className="flex items-center gap-3 flex-shrink-0">
               <Link
@@ -201,7 +201,7 @@ export function AdminHeader({
                     <span>{tab.label}</span>
                     {typeof tab.count === "number" && (
                       <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                        className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
                           isActive ? "bg-lime text-ink font-black" : "bg-cream-dark text-ink-muted border border-ink/20"
                         }`}
                       >
@@ -221,7 +221,7 @@ export function AdminHeader({
         <div className="fixed inset-0 z-50 lg:hidden flex">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-ink/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-ink/75 backdrop-blur-sm"
             onClick={() => setAdminMenuOpen(false)}
           />
 

@@ -13,6 +13,7 @@ import {
   Gift,
 } from "lucide-react";
 import { api } from "../../lib/api";
+import { useCart } from "../../context/CartContext";
 import { BUSINESS_PROFILE } from "../../config/business";
 
 interface Message {
@@ -34,6 +35,7 @@ export function ToyzAIWidget() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const location = useLocation();
+  const { isOpen: isCartOpen } = useCart();
 
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -52,8 +54,8 @@ export function ToyzAIWidget() {
     }
   }, [messages, isOpen]);
 
-  // Hide on admin & checkout
-  if (location.pathname.startsWith("/admin") || location.pathname.startsWith("/checkout")) {
+  // Hide on admin, checkout, or when shopping bag drawer is open
+  if (isCartOpen || location.pathname.startsWith("/admin") || location.pathname.startsWith("/checkout")) {
     return null;
   }
 
@@ -111,19 +113,19 @@ export function ToyzAIWidget() {
 
   return (
     <>
-      {/* ── Dawbu-Style Bottom-Right "Need help?" Pill ───────────────── */}
+      {/* ── Bottom-Right "Need help?" Pill (Compact on Mobile, Clear of Cart Bar) ── */}
       {!isOpen && (
-        <div className="fixed bottom-20 sm:bottom-5 right-4 sm:right-5 z-40 print:hidden">
+        <div className="fixed bottom-20 sm:bottom-5 right-3 sm:right-5 z-30 print:hidden">
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-white border border-gray-200 shadow-pop hover:shadow-brutal-lg hover:-translate-y-0.5 transition-all cursor-pointer group"
+            className="flex items-center gap-2 p-2 sm:px-3.5 sm:py-2.5 rounded-full bg-gray-900 text-white border border-gray-800 shadow-lg hover:bg-black hover:-translate-y-0.5 transition-all cursor-pointer group"
             aria-label="Need help? Open AI support assistant"
           >
-            <span className="w-7 h-7 rounded-full bg-[#E31837] text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+            <span className="w-7 h-7 rounded-full bg-[#E31837] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
               <MessageCircle className="w-4 h-4 fill-white" />
             </span>
-            <span className="font-display font-bold text-xs text-ink pr-1">
+            <span className="hidden sm:inline font-display font-bold text-xs text-white pr-1">
               Need help?
             </span>
           </button>

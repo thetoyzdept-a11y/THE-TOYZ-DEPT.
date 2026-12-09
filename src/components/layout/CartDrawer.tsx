@@ -48,10 +48,14 @@ export function CartDrawer() {
     setCouponLoading(true);
     setCouponError("");
     try {
-      await refreshCart(code);
-      if (!codeToApply) setCouponInput("");
+      const updated = await refreshCart(code);
+      if (updated?.couponError) {
+        setCouponError(updated.couponError);
+      } else {
+        if (!codeToApply) setCouponInput("");
+      }
     } catch {
-      setCouponError("Invalid or minimum-order requirement not met");
+      setCouponError("Could not validate promo code.");
     } finally {
       setCouponLoading(false);
     }
@@ -75,11 +79,11 @@ export function CartDrawer() {
     <div className="fixed inset-0 z-50 overflow-hidden">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
         onClick={closeCart}
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
+      <div className="fixed inset-y-0 right-0 max-w-full flex pl-4 sm:pl-10">
         <div className="w-screen max-w-md bg-white shadow-brutal-xl flex flex-col justify-between h-full">
           {/* ── Drawer Top Header ─────────────────────────────────────── */}
           <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between bg-white">
@@ -116,7 +120,13 @@ export function CartDrawer() {
           {cart && (
             <div className="px-5 py-3.5 bg-[#FFF8F8] border-b border-red-100 space-y-2.5">
               <p className="text-xs font-display font-bold text-ink text-center">
-                {!tier1Done ? (
+                {subtotal > 0 && subtotal <= 500 ? (
+                  <>
+                    Test Drop Free Shipping Active! Add{" "}
+                    <span className="text-[#E31837]">{formatINR(freeShipThreshold - subtotal)}</span> to unlock{" "}
+                    <span className="text-[#16A34A]">WELCOME10 (10% OFF)</span>
+                  </>
+                ) : !tier1Done ? (
                   <>
                     You're <span className="text-[#E31837]">{formatINR(freeShipThreshold - subtotal)}</span> away from{" "}
                     <span className="text-[#16A34A]">Free Express Shipping!</span>
@@ -183,7 +193,7 @@ export function CartDrawer() {
                     <Link
                       to={`/products/${item.productSlug}`}
                       onClick={closeCart}
-                      className="w-18 h-18 sm:w-20 sm:h-20 rounded-xl bg-[#F5F6F8] border border-gray-200 flex-shrink-0 overflow-hidden"
+                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#F5F6F8] border border-gray-200 flex-shrink-0 overflow-hidden block"
                     >
                       <img
                         src={item.productImage || "/images/placeholder-product.svg"}
@@ -369,14 +379,14 @@ export function CartDrawer() {
                   className="flex gap-2"
                 >
                   <div className="relative flex-1">
+                    <Tag className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-3 pointer-events-none" />
                     <input
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value)}
-                      placeholder="Promo code (WELCOME10 / TOYZ20)"
-                      className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono uppercase focus:outline-none focus:border-[#E31837]"
+                      placeholder="Enter promo code"
+                      className="w-full bg-gray-50 border border-gray-300 rounded-xl pl-8 pr-3 py-2 text-xs font-mono uppercase focus:outline-none focus:border-[#E31837]"
                     />
-                    <Tag className="w-3.5 h-3.5 text-gray-400 absolute right-3 top-2.5 pointer-events-none" />
                   </div>
                   <button
                     type="submit"
@@ -431,22 +441,26 @@ export function CartDrawer() {
               )}
 
               {/* Total + Proceed Pill */}
-              <div className="flex items-center justify-between gap-4 pt-1">
-                <div>
-                  <div className="flex items-baseline gap-1.5">
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <div className="min-w-0">
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
                     <span className="font-display font-extrabold text-xl text-ink">
                       {formatINR(cart.total)}
                     </span>
-                    {cart.shipping === 0 && (
-                      <span className="text-[10px] font-bold text-[#16A34A] uppercase">
+                    {cart.shipping === 0 ? (
+                      <span className="text-[10px] font-bold text-[#16A34A] uppercase whitespace-nowrap">
                         Free Ship
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-semibold text-gray-500 whitespace-nowrap">
+                        + {formatINR(cart.shipping)} ship
                       </span>
                     )}
                   </div>
-                  <p className="text-[10px] text-gray-500">
+                  <p className="text-[10px] text-gray-500 truncate">
                     {cart.discount > 0
-                      ? `Saving ${formatINR(cart.discount)} with coupon`
-                      : "Prepaid • UPI / Cards • NetBanking"}
+                      ? `Saving ${formatINR(cart.discount)}`
+                      : "Prepaid • UPI / Cards"}
                   </p>
                 </div>
 
@@ -454,7 +468,7 @@ export function CartDrawer() {
                   type="button"
                   onClick={handleCheckoutClick}
                   disabled={cart.hasStockIssue}
-                  className="flex-1 py-3.5 px-5 rounded-full bg-[#E31837] hover:bg-[#C2132E] text-white font-display font-extrabold text-sm flex items-center justify-center gap-2 shadow-pop active:scale-[0.98] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-5 py-3.5 rounded-full bg-[#E31837] hover:bg-[#C2132E] text-white font-display font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-pop active:scale-[0.98] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap flex-shrink-0"
                 >
                   <span>Proceed to Pay</span>
                   <ArrowRight className="w-4 h-4" />

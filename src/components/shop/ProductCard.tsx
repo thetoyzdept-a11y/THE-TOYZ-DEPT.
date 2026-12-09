@@ -196,7 +196,7 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
                   disabled
                     ? "bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed line-through"
                     : active
-                    ? "bg-ink text-white border-ink shadow-xs cursor-pointer"
+                    ? "bg-ink text-white border-ink shadow-sm cursor-pointer"
                     : "bg-white text-ink border-gray-300 hover:border-ink cursor-pointer"
                 }`}
               >
@@ -268,7 +268,7 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
               ? "bg-gray-200 text-gray-500 cursor-not-allowed"
               : addedSuccess
               ? "bg-[#16A34A] text-white cursor-pointer"
-              : "bg-[#E31837] hover:bg-[#C2132E] text-white active:scale-[0.98] cursor-pointer shadow-xs"
+              : "bg-[#E31837] hover:bg-[#C2132E] text-white active:scale-[0.98] cursor-pointer shadow-sm"
           }`}
         >
           {isOutOfStock ? (

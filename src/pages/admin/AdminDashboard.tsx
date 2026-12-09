@@ -3628,7 +3628,7 @@ export function AdminDashboardPage() {
 
         {/* ── Refund & Return Processing Modal ── */}
         {refundModalOrder && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/75 backdrop-blur-xs">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/75 backdrop-blur-sm">
             <div className="relative w-full max-w-lg bg-cream border-2 border-ink shadow-brutal-xl p-6 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b-2 border-ink">
                 <div className="flex items-center gap-2">

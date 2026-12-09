@@ -25,6 +25,7 @@ interface Cart {
   shipping: number;
   discount: number;
   appliedCoupon: { code: string; description: string; discount: number } | null;
+  couponError?: string | null;
   total: number;
   freeShippingThreshold: number;
   amountToFreeShipping: number;
@@ -42,7 +43,7 @@ interface CartContextType {
   updateQuantity: (itemId: string, quantity: number) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
   clearCart: () => Promise<void>;
-  refreshCart: (coupon?: string) => Promise<void>;
+  refreshCart: (coupon?: string) => Promise<Cart | null>;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -52,12 +53,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
 
-  const refreshCart = async (coupon?: string) => {
+  const refreshCart = async (coupon?: string): Promise<Cart | null> => {
     try {
       const res = await api.getCart(coupon);
       setCart(res.cart);
+      return res.cart;
     } catch (err) {
       console.error("Failed to load cart", err);
+      return null;
     } finally {
       setLoading(false);
     }

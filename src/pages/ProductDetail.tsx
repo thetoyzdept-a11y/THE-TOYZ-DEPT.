@@ -312,7 +312,7 @@ export function ProductDetailPage() {
                     key={img.id}
                     type="button"
                     onClick={() => setSelectedImage(img.url)}
-                    className={`w-18 h-18 rounded-xl overflow-hidden border-2 flex-shrink-0 cursor-pointer ${
+                    className={`w-16 h-16 rounded-xl overflow-hidden border-2 flex-shrink-0 cursor-pointer ${
                       selectedImage === img.url ? "border-[#E31837]" : "border-gray-200 opacity-75 hover:opacity-100"
                     }`}
                   >
@@ -435,7 +435,7 @@ export function ProductDetailPage() {
                         disabled
                           ? "bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed line-through"
                           : active
-                          ? "bg-white text-[#E31837] border-2 border-[#E31837] shadow-xs cursor-pointer"
+                          ? "bg-white text-[#E31837] border-2 border-[#E31837] shadow-sm cursor-pointer"
                           : "bg-white text-ink border-gray-300 hover:border-ink cursor-pointer"
                       }`}
                     >
