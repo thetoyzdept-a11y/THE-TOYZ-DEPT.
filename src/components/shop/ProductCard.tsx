@@ -27,10 +27,10 @@ interface ProductCardProps {
 
 export function formatRupeesDot(paise: number): string {
   const rupees = Math.round(paise / 100);
-  return `Rs. ${rupees.toLocaleString("en-IN")}`;
+  return `Rs. ${rupees.toLocaleString("en-IN")}.00`;
 }
 
-export function ProductCard({ product, compact = false }: ProductCardProps) {
+export function ProductCard({ product }: ProductCardProps) {
   const { addToCart, openCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -103,16 +103,12 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
   };
 
   return (
-    <div
-      className={`bg-white rounded-2xl border border-gray-200/90 ${
-        compact ? "p-2.5" : "p-2.5 sm:p-3"
-      } flex flex-col justify-between shadow-sm hover:shadow-pop hover:-translate-y-0.5 transition-all duration-200 group relative`}
-    >
-      {/* Top Image Stage */}
+    <div className="bg-white rounded-2xl border-[1.5px] border-[#111111] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1.5 hover:shadow-[0_6px_0_#111111] group relative">
+      {/* Edge-to-Edge Top Image Stage */}
       <div>
         <Link
           to={`/products/${product.slug}`}
-          className="block relative aspect-square rounded-xl bg-[#F5F6F8] overflow-hidden mb-2.5"
+          className="block relative aspect-square bg-[#F4F6F9] overflow-hidden border-b border-black/10"
         >
           <img
             src={product.primary_image || "/images/placeholder-product.svg"}
@@ -128,15 +124,15 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
           {/* Top-Left Badge */}
           <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
             {isOutOfStock ? (
-              <span className="px-2 py-0.5 rounded-md bg-gray-900 text-white text-[10px] font-display font-extrabold uppercase tracking-wide shadow-sm">
+              <span className="px-2 py-0.5 rounded-full bg-[#111111] text-white text-[9px] sm:text-[10px] font-display font-extrabold uppercase tracking-wide shadow-sm">
                 Sold Out
               </span>
             ) : isLowStock ? (
-              <span className="px-2 py-0.5 rounded-md bg-[#FFE600] text-ink text-[10px] font-display font-extrabold uppercase tracking-wide shadow-sm">
+              <span className="px-2 py-0.5 rounded-full bg-[#FFE600] text-[#111111] border border-[#111111] text-[9px] sm:text-[10px] font-display font-extrabold uppercase tracking-wide">
                 Only {stock} Left
               </span>
             ) : hasPriceDrop ? (
-              <span className="px-2 py-0.5 rounded-md bg-[#E31837] text-white text-[10px] font-display font-extrabold uppercase tracking-wide shadow-sm">
+              <span className="px-2 py-0.5 rounded-full bg-[#D91E2A] text-white text-[9px] sm:text-[10px] font-display font-extrabold uppercase tracking-wide shadow-sm">
                 Price Drop
               </span>
             ) : null}
@@ -147,142 +143,145 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
             type="button"
             onClick={handleWishlist}
             aria-label={`Save ${product.name} to wishlist`}
-            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/95 border border-gray-200 flex items-center justify-center text-gray-500 hover:text-[#E31837] hover:border-[#E31837] shadow-sm transition-colors z-10 cursor-pointer"
+            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/95 border border-black/15 flex items-center justify-center text-gray-500 hover:text-[#D91E2A] shadow-sm transition-colors z-10 cursor-pointer"
           >
             <Heart
               className={`w-3.5 h-3.5 ${
-                wishlisted ? "fill-[#E31837] text-[#E31837]" : ""
+                wishlisted ? "fill-[#D91E2A] text-[#D91E2A]" : ""
               }`}
             />
           </button>
         </Link>
+      </div>
 
-        {/* Product Title */}
+      {/* Crisp White Content Stage */}
+      <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between gap-2">
+        {/* Title */}
         <Link
           to={`/products/${product.slug}`}
-          className="block font-display font-bold text-xs sm:text-[13px] text-ink hover:text-[#E31837] transition-colors leading-snug line-clamp-2 min-h-[2.3rem]"
+          className="block font-display font-extrabold text-[12px] sm:text-[13px] text-[#111111] hover:text-[#D91E2A] transition-colors leading-snug line-clamp-2 min-h-[2.2rem]"
         >
           {product.name}
         </Link>
 
-        {/* Pricing */}
-        <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
-          <span className="font-display font-extrabold text-[13px] sm:text-sm text-ink">
-            {formatRupeesDot(product.base_price)}
-          </span>
-          {hasPriceDrop && product.compare_price && (
-            <span className="font-body text-[11px] text-gray-400 line-through">
-              {formatRupeesDot(product.compare_price)}
-            </span>
-          )}
-        </div>
-      </div>
+        <div className="space-y-2">
+          {/* Quick Qty Selector Row: [ 1 ] [ 2 ] [ 4 ] [ Qty ] (Active = Crisp Red!) */}
+          <div className="grid grid-cols-4 gap-1">
+            {[1, 2, 4].map((q) => {
+              const disabled = isOutOfStock || q > stock;
+              const active = !customQtyMode && selectedQty === q && !isOutOfStock;
+              return (
+                <button
+                  key={q}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => handleSelectPresetQty(q)}
+                  title={disabled ? `Only ${stock} available` : `Select quantity ${q}`}
+                  className={`h-6 sm:h-7 rounded-md text-[10px] sm:text-[11px] font-display font-extrabold border transition-all flex items-center justify-center ${
+                    disabled
+                      ? "bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed line-through"
+                      : active
+                      ? "bg-[#D91E2A] text-white border-[#D91E2A] cursor-pointer"
+                      : "bg-white text-[#111111] border-gray-300 hover:border-[#111111] cursor-pointer"
+                  }`}
+                >
+                  {q}
+                </button>
+              );
+            })}
 
-      {/* Bottom Interactive Quick Quantity Pills + Solid Red ADD CTA */}
-      <div className="mt-2.5 space-y-1.5">
-        {/* Quick Qty Selector Row: [ 1 ] [ 2 ] [ 4 ] [ Qty ] */}
-        <div className="grid grid-cols-4 gap-1">
-          {[1, 2, 4].map((q) => {
-            const disabled = isOutOfStock || q > stock;
-            const active = !customQtyMode && selectedQty === q && !isOutOfStock;
-            return (
+            {customQtyMode && !isOutOfStock ? (
+              <input
+                type="number"
+                min={1}
+                max={stock}
+                value={customQtyInput}
+                onChange={(e) => handleCustomQtyChange(e.target.value)}
+                onBlur={() => {
+                  const n = Math.min(Math.max(1, parseInt(customQtyInput || "1", 10) || 1), stock);
+                  setCustomQtyInput(String(n));
+                  setSelectedQty(n);
+                }}
+                aria-label="Custom quantity"
+                className="h-6 sm:h-7 rounded-md text-[10px] sm:text-[11px] font-display font-bold border border-[#D91E2A] text-center text-[#111111] bg-white focus:outline-none px-0.5"
+                autoFocus
+              />
+            ) : (
               <button
-                key={q}
                 type="button"
-                disabled={disabled}
-                onClick={() => handleSelectPresetQty(q)}
-                title={disabled ? `Only ${stock} available` : `Select quantity ${q}`}
-                className={`h-7 rounded-md text-[11px] font-display font-bold border transition-all flex items-center justify-center ${
-                  disabled
-                    ? "bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed line-through"
-                    : active
-                    ? "bg-ink text-white border-ink shadow-sm cursor-pointer"
-                    : "bg-white text-ink border-gray-300 hover:border-ink cursor-pointer"
+                disabled={isOutOfStock || stock <= 1}
+                onClick={() => {
+                  setCustomQtyMode(true);
+                  setCustomQtyInput(String(selectedQty));
+                }}
+                title={stock <= 1 ? `Max ${stock} unit available` : "Enter custom quantity"}
+                className={`h-6 sm:h-7 rounded-md text-[10px] font-display font-bold border transition-all flex items-center justify-center ${
+                  isOutOfStock || stock <= 1
+                    ? "bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed"
+                    : "bg-white text-gray-600 border-gray-300 hover:border-[#111111] hover:text-[#111111] cursor-pointer"
                 }`}
               >
-                {q}
+                Qty
               </button>
-            );
-          })}
+            )}
+          </div>
 
-          {customQtyMode && !isOutOfStock ? (
-            <input
-              type="number"
-              min={1}
-              max={stock}
-              value={customQtyInput}
-              onChange={(e) => handleCustomQtyChange(e.target.value)}
-              onBlur={() => {
-                const n = Math.min(Math.max(1, parseInt(customQtyInput || "1", 10) || 1), stock);
-                setCustomQtyInput(String(n));
-                setSelectedQty(n);
-              }}
-              aria-label="Custom quantity"
-              className="h-7 rounded-md text-[11px] font-display font-bold border border-[#E31837] text-center text-ink bg-white focus:outline-none px-0.5"
-              autoFocus
-            />
-          ) : (
+          {/* Inline Error Toast if stock limit hit */}
+          {cardError && (
+            <div className="flex items-center justify-between gap-1 text-[10px] font-semibold text-[#D91E2A] bg-red-50 border border-red-200 rounded-md px-1.5 py-0.5">
+              <span className="truncate flex items-center gap-1">
+                <AlertCircle className="w-3 h-3 flex-shrink-0" />
+                {cardError}
+              </span>
+              <button
+                type="button"
+                onClick={openCart}
+                className="underline font-bold flex-shrink-0 cursor-pointer"
+              >
+                Bag
+              </button>
+            </div>
+          )}
+
+          {/* Dawbu Signature Side-by-Side Row: Price (Left) + Rounded ADD Pill (Right) */}
+          <div className="flex items-center justify-between gap-1.5 pt-0.5">
+            <div className="min-w-0 leading-tight">
+              {hasPriceDrop && product.compare_price && (
+                <span className="block font-body text-[10px] text-gray-400 line-through truncate">
+                  {formatRupeesDot(product.compare_price)}
+                </span>
+              )}
+              <span className="block font-display font-extrabold text-xs sm:text-[13px] text-[#D91E2A] truncate">
+                {formatRupeesDot(product.base_price)}
+              </span>
+            </div>
+
             <button
               type="button"
-              disabled={isOutOfStock || stock <= 1}
-              onClick={() => {
-                setCustomQtyMode(true);
-                setCustomQtyInput(String(selectedQty));
-              }}
-              title={stock <= 1 ? `Max ${stock} unit available` : "Enter custom quantity"}
-              className={`h-7 rounded-md text-[10px] font-display font-bold border transition-all flex items-center justify-center ${
-                isOutOfStock || stock <= 1
-                  ? "bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed"
-                  : "bg-white text-gray-600 border-gray-300 hover:border-ink hover:text-ink cursor-pointer"
+              onClick={handleAdd}
+              disabled={isOutOfStock || adding}
+              className={`px-3 sm:px-4 h-7 sm:h-8 rounded-full font-display font-extrabold text-[11px] uppercase tracking-wide transition-all flex items-center justify-center gap-1 flex-shrink-0 ${
+                isOutOfStock
+                  ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                  : addedSuccess
+                  ? "bg-[#16A34A] text-white cursor-pointer"
+                  : "bg-[#D91E2A] hover:bg-[#B81620] text-white active:scale-95 cursor-pointer"
               }`}
             >
-              Qty
-            </button>
-          )}
-        </div>
-
-        {/* Inline Error Toast if stock limit hit */}
-        {cardError && (
-          <div className="flex items-center justify-between gap-1 text-[10px] font-semibold text-[#E31837] bg-red-50 border border-red-200 rounded-md px-2 py-1">
-            <span className="truncate flex items-center gap-1">
-              <AlertCircle className="w-3 h-3 flex-shrink-0" />
-              {cardError}
-            </span>
-            <button
-              type="button"
-              onClick={openCart}
-              className="underline font-bold flex-shrink-0 cursor-pointer"
-            >
-              Bag
+              {isOutOfStock ? (
+                "OUT"
+              ) : adding ? (
+                "..."
+              ) : addedSuccess ? (
+                <>
+                  <Check className="w-3 h-3" /> OK
+                </>
+              ) : (
+                "ADD"
+              )}
             </button>
           </div>
-        )}
-
-        {/* ADD Pill Button */}
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={isOutOfStock || adding}
-          className={`w-full h-8 sm:h-9 rounded-lg font-display font-extrabold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 ${
-            isOutOfStock
-              ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-              : addedSuccess
-              ? "bg-[#16A34A] text-white cursor-pointer"
-              : "bg-[#E31837] hover:bg-[#C2132E] text-white active:scale-[0.98] cursor-pointer shadow-sm"
-          }`}
-        >
-          {isOutOfStock ? (
-            "SOLD OUT"
-          ) : adding ? (
-            "ADDING..."
-          ) : addedSuccess ? (
-            <>
-              <Check className="w-3.5 h-3.5" /> ADDED
-            </>
-          ) : (
-            "ADD"
-          )}
-        </button>
+        </div>
       </div>
     </div>
   );

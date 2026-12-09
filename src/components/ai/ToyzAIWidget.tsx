@@ -4,13 +4,13 @@ import {
   MessageCircle,
   X,
   Send,
-  Sparkles,
   RefreshCw,
   Sun,
   Moon,
   ExternalLink,
   Truck,
   Gift,
+  ChevronUp,
 } from "lucide-react";
 import { api } from "../../lib/api";
 import { useCart } from "../../context/CartContext";
@@ -119,21 +119,28 @@ export function ToyzAIWidget() {
 
   return (
     <>
-      {/* ── Bottom-Right Help Bubble (Matches Dawbu Mobile Floating Chat Circle) ── */}
+      {/* ── Bottom-Right Need Help? + Scroll Top (Matches Dawbu Screenshot) ── */}
       {!isOpen && (
-        <div className="fixed bottom-[138px] lg:bottom-5 right-3 sm:right-5 z-30 print:hidden">
+        <div className="fixed bottom-[138px] lg:bottom-4 right-3 sm:right-5 z-30 flex flex-col items-end gap-2 print:hidden">
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="flex items-center gap-2 p-3 lg:px-3.5 lg:py-2.5 rounded-full bg-[#E31837] lg:bg-white text-white lg:text-ink border border-[#E31837] lg:border-gray-200 shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer group"
+            className="flex items-center gap-2 p-3 lg:px-4 lg:py-2.5 rounded-full bg-[#E12D58] hover:bg-[#C81E46] text-white shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer"
             aria-label="Need help? Open AI support assistant"
           >
-            <span className="lg:w-7 lg:h-7 rounded-full lg:bg-[#E31837] text-white flex items-center justify-center group-hover:scale-105 transition-transform">
-              <MessageCircle className="w-5 h-5 lg:w-4 lg:h-4 fill-white" />
-            </span>
-            <span className="hidden lg:inline font-display font-bold text-xs text-ink pr-1">
+            <MessageCircle className="w-5 h-5 lg:w-4 lg:h-4" />
+            <span className="hidden lg:inline font-display font-bold text-xs text-white">
               Need help?
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label="Back to top"
+            className="hidden lg:flex w-9 h-9 rounded-full bg-[#111111] hover:bg-black text-white items-center justify-center shadow-md border border-white/15 cursor-pointer"
+          >
+            <ChevronUp className="w-4 h-4" />
           </button>
         </div>
       )}

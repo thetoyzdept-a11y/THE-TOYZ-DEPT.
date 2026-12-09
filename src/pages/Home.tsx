@@ -22,7 +22,7 @@ const HERO_SLIDES = [
     accentText: "text-emerald-200",
     headlineColor: "text-white",
     accentPill: "Code: WELCOME10 • 10% OFF",
-    ctaBg: "bg-[#FFE600] text-ink",
+    ctaBg: "bg-[#FFE600] text-[#111111]",
     eyebrow: "BENGALURU 3D STUDIO",
     title: "Tactile Desk Toys",
     subtitle: "48-joint articulated dragons, kinetic gear cubes & minimalist desk gear.",
@@ -39,7 +39,7 @@ const HERO_SLIDES = [
     accentText: "text-amber-300",
     headlineColor: "text-white",
     accentPill: "Code: TOYZ20 • ₹200 OFF",
-    ctaBg: "bg-[#E31837] text-white",
+    ctaBg: "bg-[#E51E2B] text-white",
     eyebrow: "FREE SHIPPING ABOVE ₹999",
     title: "Build Your Desk Pack",
     subtitle: "Stack articulated collectibles & fidgets with 24–48h Bengaluru express dispatch.",
@@ -56,7 +56,7 @@ const HERO_SLIDES = [
     accentText: "text-pink-200",
     headlineColor: "text-white",
     accentPill: "Monthly Free Drop Live",
-    ctaBg: "bg-[#FFE600] text-ink",
+    ctaBg: "bg-[#FFE600] text-[#111111]",
     eyebrow: "COLLECTOR SURVEY GIVEAWAY",
     title: "Win A Free Toy Drop",
     subtitle: "Take our 2-minute survey for a chance to win & unlock an instant discount code.",
@@ -92,7 +92,14 @@ const HOME_FAQS = [
   },
 ];
 
-function ScallopDivider({ fill = "#D91B38", flip = false }: { fill?: string; flip?: boolean }) {
+const POLKA_PATTERN_STYLE: React.CSSProperties = {
+  backgroundColor: "#E51E2B",
+  backgroundImage:
+    "radial-gradient(rgba(255, 255, 255, 0.16) 4px, transparent 4px)",
+  backgroundSize: "34px 34px",
+};
+
+function OrganicWaveDivider({ flip = false }: { flip?: boolean }) {
   return (
     <div
       className={`w-full overflow-hidden leading-none select-none ${
@@ -101,13 +108,24 @@ function ScallopDivider({ fill = "#D91B38", flip = false }: { fill?: string; fli
       aria-hidden="true"
     >
       <svg
-        viewBox="0 0 1200 40"
+        viewBox="0 0 1440 110"
         preserveAspectRatio="none"
-        className="w-full h-5 sm:h-8 block"
+        className="w-full h-12 sm:h-20 block"
       >
+        <defs>
+          <pattern
+            id={flip ? "wave-dots-flip" : "wave-dots"}
+            width="34"
+            height="34"
+            patternUnits="userSpaceOnUse"
+          >
+            <rect width="34" height="34" fill="#E51E2B" />
+            <circle cx="17" cy="17" r="4" fill="rgba(255,255,255,0.16)" />
+          </pattern>
+        </defs>
         <path
-          d="M0,40 L0,20 Q30,0 60,20 T120,20 T180,20 T240,20 T300,20 T360,20 T420,20 T480,20 T540,20 T600,20 T660,20 T720,20 T780,20 T840,20 T900,20 T960,20 T1020,20 T1080,20 T1140,20 T1200,20 L1200,40 Z"
-          fill={fill}
+          d="M0,78 C120,115 240,115 360,72 C480,28 600,10 720,42 C840,74 960,112 1080,68 C1200,24 1320,18 1440,56 L1440,110 L0,110 Z"
+          fill={`url(#${flip ? "wave-dots-flip" : "wave-dots"})`}
         />
       </svg>
     </div>
@@ -169,12 +187,12 @@ export function HomePage() {
       {/* ── 1. SLEEK COMPACT STUDIO HERO CAROUSEL ─────────────────────── */}
       <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-3">
         <div
-          className={`relative rounded-2xl sm:rounded-3xl overflow-hidden ${slide.bgClass} text-white transition-all duration-500 shadow-md`}
+          className={`relative rounded-2xl sm:rounded-3xl overflow-hidden ${slide.bgClass} text-white transition-all duration-500 border-[1.5px] border-[#111111] shadow-[0_4px_0_#111111]`}
         >
           <div className="p-4 sm:p-8 lg:p-10">
             <div className="grid grid-cols-12 gap-4 sm:gap-8 items-center">
               {/* Left Graphic Copy */}
-              <div className="col-span-7 sm:col-span-7 lg:col-span-7 space-y-2.5 sm:space-y-4">
+              <div className="col-span-7 space-y-2.5 sm:space-y-4">
                 <span
                   className={`inline-block px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-white/12 ${slide.accentText} font-display font-bold text-[9px] sm:text-[11px] uppercase tracking-widest`}
                 >
@@ -182,7 +200,7 @@ export function HomePage() {
                 </span>
 
                 <h1
-                  className={`font-display font-extrabold text-xl sm:text-4xl lg:text-5xl leading-[1.08] tracking-tight ${slide.headlineColor}`}
+                  className={`font-display font-extrabold text-xl sm:text-4xl lg:text-5xl leading-[1.06] tracking-tight ${slide.headlineColor}`}
                 >
                   {slide.title}
                 </h1>
@@ -194,7 +212,7 @@ export function HomePage() {
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-1">
                   <Link
                     to={slide.ctaLink}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-full ${slide.ctaBg} hover:brightness-95 font-display font-extrabold text-[11px] sm:text-xs uppercase tracking-wide transition-all shadow-sm`}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-full ${slide.ctaBg} border-[1.5px] border-[#111111] shadow-[0_2px_0_#111111] hover:brightness-95 font-display font-extrabold text-[11px] sm:text-xs uppercase tracking-wide transition-all`}
                   >
                     <span>{slide.ctaLabel}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -206,13 +224,13 @@ export function HomePage() {
                 </div>
               </div>
 
-              {/* Right Showcase Card (Compact on Mobile, Balanced on Desktop) */}
-              <div className="col-span-5 sm:col-span-5 lg:col-span-5 flex justify-end sm:justify-center">
+              {/* Right Showcase Card */}
+              <div className="col-span-5 flex justify-end sm:justify-center">
                 <Link
                   to={slide.productLink}
-                  className="bg-white text-ink rounded-xl sm:rounded-2xl p-2 sm:p-3 max-w-[140px] sm:max-w-[260px] w-full shadow-xl hover:scale-[1.02] transition-transform block"
+                  className="bg-white text-[#111111] rounded-xl sm:rounded-2xl overflow-hidden border-[1.5px] border-[#111111] shadow-[0_4px_0_#111111] max-w-[140px] sm:max-w-[250px] w-full hover:-translate-y-1 transition-transform block"
                 >
-                  <div className="aspect-square rounded-lg sm:rounded-xl bg-[#F5F6F8] overflow-hidden mb-1.5 sm:mb-2 relative">
+                  <div className="aspect-square bg-[#F4F6F9] overflow-hidden border-b border-black/10 relative">
                     <img
                       src={slide.image}
                       alt={slide.productName}
@@ -220,29 +238,30 @@ export function HomePage() {
                       height={500}
                       className="w-full h-full object-cover"
                     />
-                    <span className="hidden sm:inline-block absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#E31837] text-white text-[10px] font-display font-extrabold uppercase">
+                    <span className="hidden sm:inline-block absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#D91E2A] text-white text-[10px] font-display font-extrabold uppercase">
                       Featured
                     </span>
                   </div>
-                  <p className="font-display font-bold text-[10px] sm:text-sm truncate leading-tight">
-                    {slide.productName}
-                  </p>
-                  <span className="font-display font-extrabold text-[11px] sm:text-sm text-[#E31837]">
-                    {slide.productPrice}
-                  </span>
+                  <div className="p-2 sm:p-3">
+                    <p className="font-display font-extrabold text-[10px] sm:text-xs truncate leading-tight">
+                      {slide.productName}
+                    </p>
+                    <span className="font-display font-extrabold text-[11px] sm:text-sm text-[#D91E2A]">
+                      {slide.productPrice}
+                    </span>
+                  </div>
                 </Link>
               </div>
             </div>
           </div>
 
-          {/* Desktop Left / Right Slide Arrows */}
           <button
             type="button"
             onClick={() =>
               setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
             }
             aria-label="Previous hero slide"
-            className="hidden lg:flex absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 text-ink items-center justify-center shadow-md hover:bg-white cursor-pointer"
+            className="hidden lg:flex absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-[#111111] border border-[#111111] items-center justify-center shadow-sm hover:bg-[#FFE600] cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -250,12 +269,11 @@ export function HomePage() {
             type="button"
             onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
             aria-label="Next hero slide"
-            className="hidden lg:flex absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 text-ink items-center justify-center shadow-md hover:bg-white cursor-pointer"
+            className="hidden lg:flex absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-[#111111] border border-[#111111] items-center justify-center shadow-sm hover:bg-[#FFE600] cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
 
-          {/* Dot Indicators */}
           <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
             {HERO_SLIDES.map((s, idx) => (
               <button
@@ -272,113 +290,113 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ── 2. QUICK ADD-ONS / MOST SEARCHED CAROUSEL ────────────────── */}
-      <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-9">
-        <div className="flex items-end justify-between gap-4 mb-4">
-          <div>
-            <span className="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 font-display font-extrabold text-[10px] uppercase tracking-wider mb-1">
-              QUICK ADD-ONS
-            </span>
-            <h2 className="font-display font-extrabold text-xl sm:text-3xl uppercase tracking-tight text-ink">
-              MOST <span className="text-[#E31837]">SEARCHED</span>
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => scrollCarousel("left")}
-              aria-label="Scroll left"
-              className="w-8 h-8 rounded-full border border-gray-300 bg-white hover:border-ink flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollCarousel("right")}
-              aria-label="Scroll right"
-              className="w-8 h-8 rounded-full border border-gray-300 bg-white hover:border-ink flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+      {/* ── 2. QUICK ADD-ONS / MOST SEARCHED CAROUSEL (Dawbu Style) ─── */}
+      <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 pb-2 relative">
+        <div className="mb-4">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#FFE600] text-[#111111] border-[1.5px] border-[#111111] shadow-[0_2px_0_#111111] font-display font-extrabold text-[10px] uppercase tracking-wider mb-2.5">
+            QUICK ADD-ONS
+          </span>
+          <h2 className="font-display font-black text-2xl sm:text-4xl uppercase tracking-tighter text-[#111111]">
+            MOST <span className="text-[#E51E2B]">SEARCHED</span>
+          </h2>
         </div>
 
-        {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-64 rounded-2xl bg-gray-100 animate-pulse" />
-            ))}
-          </div>
-        ) : (
-          <div
-            ref={carouselRef}
-            className="flex gap-2.5 sm:gap-4 overflow-x-auto no-scrollbar pb-2 scroll-smooth snap-x"
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => scrollCarousel("left")}
+            aria-label="Scroll left"
+            className="hidden sm:flex absolute left-1 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full border-[1.5px] border-[#111111] bg-white hover:bg-[#FFE600] items-center justify-center shadow-md transition-colors cursor-pointer"
           >
-            {mostSearched.map((prod) => (
-              <div
-                key={prod.id}
-                className="w-[162px] sm:w-[205px] flex-shrink-0 snap-start"
-              >
-                <ProductCard product={prod} compact />
-              </div>
-            ))}
-          </div>
-        )}
+            <ChevronLeft className="w-4 h-4 text-[#111111]" />
+          </button>
+
+          {loading ? (
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="h-64 rounded-2xl bg-gray-100 animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <div
+              ref={carouselRef}
+              className="flex gap-3 sm:gap-3.5 overflow-x-auto no-scrollbar py-2 scroll-smooth snap-x"
+            >
+              {mostSearched.map((prod) => (
+                <div
+                  key={prod.id}
+                  className="w-[166px] sm:w-[198px] flex-shrink-0 snap-start"
+                >
+                  <ProductCard product={prod} />
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => scrollCarousel("right")}
+            aria-label="Scroll right"
+            className="hidden sm:flex absolute right-1 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full border-[1.5px] border-[#111111] bg-white hover:bg-[#FFE600] items-center justify-center shadow-md transition-colors cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4 text-[#111111]" />
+          </button>
+        </div>
       </section>
 
-      {/* ── 3. FAN FAVOURITES (STUDIO CRIMSON SECTION WITH SCALLOP WAVE) ─ */}
-      <section className="pt-2">
-        <ScallopDivider fill="#D91B38" />
+      {/* ── 3. FAN FAVOURITES (POLKA-DOT CRIMSON WITH ORGANIC WAVES) ── */}
+      <section className="-mt-2">
+        <OrganicWaveDivider />
 
-        <div className="bg-[#D91B38] py-7 sm:py-12 px-3 sm:px-6 lg:px-8">
+        <div style={POLKA_PATTERN_STYLE} className="py-6 sm:py-10 px-3 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            <div className="mb-5 sm:mb-7">
-              <span className="inline-block px-2.5 py-0.5 rounded-md bg-white text-[#D91B38] font-display font-extrabold text-[10px] uppercase tracking-wider mb-1.5">
+            <div className="mb-6 sm:mb-8">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-[#FFE600] text-[#111111] border-[1.5px] border-[#111111] shadow-[0_2px_0_#111111] font-display font-extrabold text-[10px] uppercase tracking-wider mb-3">
                 BESTSELLER COLLECTION
               </span>
-              <h2 className="font-display font-extrabold text-2xl sm:text-4xl text-white uppercase tracking-tight">
-                FAN FAVOURITES
+              <h2 className="font-display font-black text-3xl sm:text-5xl uppercase tracking-tighter leading-none">
+                <span className="text-[#111111]">FAN </span>
+                <span className="text-white">FAVOURITES</span>
               </h2>
-              <p className="font-body text-xs sm:text-sm text-white/90 mt-1">
-                The 3D printed builds everyone keeps adding to cart.
+              <p className="font-body text-xs sm:text-sm text-white/95 font-medium mt-2">
+                The builds everyone keeps adding to cart.
               </p>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
               {fanFavourites.map((prod) => (
-                <ProductCard key={prod.id} product={prod} onDarkBackground />
+                <ProductCard key={prod.id} product={prod} />
               ))}
             </div>
 
-            <div className="mt-7 text-center">
+            <div className="mt-8 text-center">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-gray-100 text-ink font-display font-extrabold text-xs sm:text-sm uppercase tracking-wide shadow-md transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#FFE600] hover:brightness-95 text-[#111111] border-[1.5px] border-[#111111] shadow-[0_3px_0_#111111] font-display font-extrabold text-xs sm:text-sm uppercase tracking-wide transition-all"
               >
                 <span>View Full Drop Catalog</span>
-                <ArrowRight className="w-4 h-4 text-[#D91B38]" />
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
         </div>
 
-        <ScallopDivider fill="#D91B38" flip />
+        <OrganicWaveDivider flip />
       </section>
 
       {/* ── 4. GRAB FAST / NEW ARRIVALS WITH CATEGORY PILL TABS ──────── */}
       <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-12">
-        <div className="mb-4">
-          <span className="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 font-display font-extrabold text-[10px] uppercase tracking-wider mb-1">
+        <div className="mb-5">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#FFE600] text-[#111111] border-[1.5px] border-[#111111] shadow-[0_2px_0_#111111] font-display font-extrabold text-[10px] uppercase tracking-wider mb-2.5">
             GRAB FAST
           </span>
-          <h2 className="font-display font-extrabold text-xl sm:text-3xl uppercase tracking-tight text-ink">
-            NEW <span className="text-[#E31837]">ARRIVALS</span>
+          <h2 className="font-display font-black text-2xl sm:text-4xl uppercase tracking-tighter text-[#111111]">
+            NEW <span className="text-[#E51E2B]">ARRIVALS</span>
           </h2>
         </div>
 
-        {/* Category Pill Filter Tabs */}
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-4">
+        {/* Interactive Category Pill Tabs */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-5">
           {[
             { id: "all", label: "All Drops" },
             { id: "collectibles", label: "Collectibles & Dragons" },
@@ -393,10 +411,10 @@ export function HomePage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setArrivalTab(tab.id)}
-                className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs font-display font-bold border transition-all flex-shrink-0 cursor-pointer ${
+                className={`px-4 py-2 rounded-full text-xs font-display font-bold border-[1.5px] transition-all flex-shrink-0 cursor-pointer ${
                   active
-                    ? "bg-[#E31837] text-white border-[#E31837] shadow-sm"
-                    : "bg-white text-ink border-gray-300 hover:border-[#E31837] hover:text-[#E31837]"
+                    ? "bg-[#E51E2B] text-white border-[#111111] shadow-[0_2px_0_#111111]"
+                    : "bg-white text-[#111111] border-[#111111]/40 hover:border-[#111111]"
                 }`}
               >
                 {tab.label}
@@ -412,40 +430,40 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ── 5. WHY COLLECTORS LOVE US & QUICK TRUST STRIP ─────────────── */}
+      {/* ── 5. STUDIO TRUST BAR & COLLECTOR IMPRESSIONS ─────────────── */}
       <section className="bg-[#F8F9FA] border-y border-gray-200 py-10 sm:py-14 px-3 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
-            <div className="bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-red-50 text-[#E31837] flex items-center justify-center flex-shrink-0">
+            <div className="bg-white rounded-2xl border-[1.5px] border-[#111111] p-4 flex items-center gap-3 shadow-[0_3px_0_#111111]">
+              <div className="w-10 h-10 rounded-xl bg-red-50 text-[#E51E2B] flex items-center justify-center flex-shrink-0">
                 <Truck className="w-5 h-5" />
               </div>
               <div>
-                <p className="font-display font-extrabold text-xs sm:text-sm text-ink">
+                <p className="font-display font-extrabold text-xs sm:text-sm text-[#111111]">
                   Free Shipping ₹999+
                 </p>
                 <p className="text-[11px] text-gray-500">Pan-India Shiprocket Express</p>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3">
+            <div className="bg-white rounded-2xl border-[1.5px] border-[#111111] p-4 flex items-center gap-3 shadow-[0_3px_0_#111111]">
               <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <p className="font-display font-extrabold text-xs sm:text-sm text-ink">
+                <p className="font-display font-extrabold text-xs sm:text-sm text-[#111111]">
                   0.12mm Precision
                 </p>
                 <p className="text-[11px] text-gray-500">Printed fresh in Bengaluru</p>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3">
+            <div className="bg-white rounded-2xl border-[1.5px] border-[#111111] p-4 flex items-center gap-3 shadow-[0_3px_0_#111111]">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#16A34A] flex items-center justify-center flex-shrink-0">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <p className="font-display font-extrabold text-xs sm:text-sm text-ink">
+                <p className="font-display font-extrabold text-xs sm:text-sm text-[#111111]">
                   100% Prepaid Studio
                 </p>
                 <p className="text-[11px] text-gray-500">Razorpay UPI &amp; Cards</p>
@@ -454,16 +472,16 @@ export function HomePage() {
 
             <Link
               to="/survey"
-              className="bg-gray-900 text-white rounded-2xl p-4 flex items-center gap-3 hover:bg-black transition-all"
+              className="bg-[#FFE600] text-[#111111] rounded-2xl border-[1.5px] border-[#111111] p-4 flex items-center gap-3 shadow-[0_3px_0_#111111] hover:-translate-y-0.5 transition-transform"
             >
-              <div className="w-10 h-10 rounded-xl bg-[#FFE600] text-ink flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white text-[#E51E2B] border border-[#111111] flex items-center justify-center flex-shrink-0">
                 <Gift className="w-5 h-5" />
               </div>
               <div>
                 <p className="font-display font-extrabold text-xs sm:text-sm">
                   Win A Free Drop!
                 </p>
-                <p className="text-[11px] text-[#FFE600] font-semibold">Take 2-min survey →</p>
+                <p className="text-[11px] font-bold">Take 2-min survey →</p>
               </div>
             </Link>
           </div>
@@ -488,14 +506,14 @@ export function HomePage() {
             ].map((rev) => (
               <div
                 key={rev.author}
-                className="bg-white rounded-2xl border border-gray-200 p-5 space-y-2.5"
+                className="bg-white rounded-2xl border-[1.5px] border-[#111111] p-5 space-y-2.5 shadow-[0_3px_0_#111111]"
               >
-                <div className="flex items-center gap-0.5 text-[#E31837]">
+                <div className="flex items-center gap-0.5 text-[#E51E2B]">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-[#E31837]" />
+                    <Star key={i} className="w-4 h-4 fill-[#E51E2B]" />
                   ))}
                 </div>
-                <h3 className="font-display font-extrabold text-sm text-ink">{rev.title}</h3>
+                <h3 className="font-display font-extrabold text-sm text-[#111111]">{rev.title}</h3>
                 <p className="font-body text-xs text-gray-600 leading-relaxed">{rev.body}</p>
                 <p className="text-[11px] font-display font-bold text-[#16A34A] pt-1">
                   ✓ Verified Collector • {rev.author}
@@ -508,11 +526,11 @@ export function HomePage() {
 
       {/* ── 6. COMPACT FAQ SECTION ───────────────────────────────────── */}
       <section className="max-w-3xl mx-auto px-3 sm:px-6 py-10 sm:py-14 space-y-6">
-        <div className="text-center space-y-1.5">
-          <span className="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 font-display font-extrabold text-[10px] uppercase tracking-wider">
+        <div className="text-center space-y-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#FFE600] text-[#111111] border-[1.5px] border-[#111111] shadow-[0_2px_0_#111111] font-display font-extrabold text-[10px] uppercase tracking-wider">
             GOT QUESTIONS?
           </span>
-          <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-ink">
+          <h2 className="font-display font-black text-2xl sm:text-3xl text-[#111111]">
             Frequently Asked Questions
           </h2>
         </div>
@@ -523,16 +541,16 @@ export function HomePage() {
             return (
               <div
                 key={idx}
-                className="bg-white border border-gray-200 rounded-2xl overflow-hidden"
+                className="bg-white border-[1.5px] border-[#111111] rounded-2xl overflow-hidden"
               >
                 <button
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
                   aria-expanded={isOpen}
-                  className="w-full p-4 text-left flex items-center justify-between gap-4 font-display font-bold text-xs sm:text-sm text-ink hover:text-[#E31837] cursor-pointer"
+                  className="w-full p-4 text-left flex items-center justify-between gap-4 font-display font-bold text-xs sm:text-sm text-[#111111] hover:text-[#E51E2B] cursor-pointer"
                 >
                   <span>{faq.q}</span>
-                  <span className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <span className="w-7 h-7 rounded-full bg-gray-100 border border-[#111111]/20 flex items-center justify-center flex-shrink-0">
                     {isOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                   </span>
                 </button>

@@ -343,7 +343,7 @@ export function Header() {
               </Link>
               <Link
                 to="/survey"
-                className="px-2.5 py-1 rounded-md bg-[#FFE600] text-ink font-display font-extrabold text-xs hover:brightness-95 transition-all"
+                className="px-2.5 py-1 bg-[#FFE600] text-[#111111] font-display font-black text-xs -rotate-1 hover:rotate-0 transition-transform"
               >
                 WIN FREE DROP!
               </Link>
