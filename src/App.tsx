@@ -7,6 +7,7 @@ import { AdminHeader } from "./components/layout/AdminHeader";
 import { Footer } from "./components/layout/Footer";
 import { CartDrawer } from "./components/layout/CartDrawer";
 import { FloatingCartBar } from "./components/layout/FloatingCartBar";
+import { MobileBottomNav } from "./components/layout/MobileBottomNav";
 import { WhatsAppWidget } from "./components/layout/WhatsAppWidget";
 import { ToyzAIWidget } from "./components/ai/ToyzAIWidget";
 import { ErrorBoundary } from "./components/common/ErrorBoundary";
@@ -207,6 +208,7 @@ function AppLayout() {
       )}
       <CartDrawer />
       <FloatingCartBar />
+      <MobileBottomNav />
       <WhatsAppWidget />
       <ToyzAIWidget />
     </div>

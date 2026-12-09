@@ -49,6 +49,12 @@ export function ToyzAIWidget() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const handleOpenHelp = () => setIsOpen(true);
+    window.addEventListener("toyz:open-help", handleOpenHelp);
+    return () => window.removeEventListener("toyz:open-help", handleOpenHelp);
+  }, []);
+
+  useEffect(() => {
     if (isOpen) {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
@@ -113,19 +119,19 @@ export function ToyzAIWidget() {
 
   return (
     <>
-      {/* ── Bottom-Right "Need help?" Pill (Compact on Mobile, Clear of Cart Bar) ── */}
+      {/* ── Bottom-Right Help Bubble (Matches Dawbu Mobile Floating Chat Circle) ── */}
       {!isOpen && (
-        <div className="fixed bottom-20 sm:bottom-5 right-3 sm:right-5 z-30 print:hidden">
+        <div className="fixed bottom-[138px] lg:bottom-5 right-3 sm:right-5 z-30 print:hidden">
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="flex items-center gap-2 p-2 sm:px-3.5 sm:py-2.5 rounded-full bg-gray-900 text-white border border-gray-800 shadow-lg hover:bg-black hover:-translate-y-0.5 transition-all cursor-pointer group"
+            className="flex items-center gap-2 p-3 lg:px-3.5 lg:py-2.5 rounded-full bg-[#E31837] lg:bg-white text-white lg:text-ink border border-[#E31837] lg:border-gray-200 shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer group"
             aria-label="Need help? Open AI support assistant"
           >
-            <span className="w-7 h-7 rounded-full bg-[#E31837] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-              <MessageCircle className="w-4 h-4 fill-white" />
+            <span className="lg:w-7 lg:h-7 rounded-full lg:bg-[#E31837] text-white flex items-center justify-center group-hover:scale-105 transition-transform">
+              <MessageCircle className="w-5 h-5 lg:w-4 lg:h-4 fill-white" />
             </span>
-            <span className="hidden sm:inline font-display font-bold text-xs text-white pr-1">
+            <span className="hidden lg:inline font-display font-bold text-xs text-ink pr-1">
               Need help?
             </span>
           </button>

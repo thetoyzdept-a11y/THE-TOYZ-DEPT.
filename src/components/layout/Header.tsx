@@ -93,8 +93,13 @@ export function Header() {
         setSearchOpen(false);
       }
     };
+    const handleOpenSearchEvent = () => setSearchOpen(true);
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("toyz:open-search", handleOpenSearchEvent);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("toyz:open-search", handleOpenSearchEvent);
+    };
   }, [searchOpen]);
 
   // Auto-close mobile drawer on route change
@@ -178,31 +183,110 @@ export function Header() {
       {/* ── Main Navigation Header ───────────────────────────────────── */}
       <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm transition-all">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 sm:h-16 gap-3">
-            {/* Left: Mobile Trigger + Brand Icon & Name */}
-            <div className="flex items-center gap-2.5 flex-shrink-0">
+          {/* Mobile Bar (< lg): Left icons | Centered Logo | Right icons (matches Dawbu mobile nav) */}
+          <div className="flex lg:hidden items-center justify-between h-14 relative">
+            {/* Left Group: Hamburger, Home, Giveaway, Search */}
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden p-2 rounded-lg text-ink hover:bg-gray-100 cursor-pointer transition-colors"
-                aria-label="Open navigation menu"
+                className="p-1.5 rounded-lg text-ink hover:bg-gray-100 cursor-pointer"
+                aria-label="Open menu"
               >
                 <Menu className="w-5 h-5" />
               </button>
+              <Link
+                to="/"
+                className={`p-1.5 rounded-lg transition-colors ${
+                  location.pathname === "/" ? "text-[#E31837]" : "text-ink hover:bg-gray-100"
+                }`}
+                aria-label="Home"
+              >
+                <HomeIcon className="w-5 h-5" />
+              </Link>
+              <Link
+                to="/survey"
+                className={`p-1.5 rounded-lg transition-colors ${
+                  location.pathname === "/survey" ? "text-[#E31837]" : "text-ink hover:bg-gray-100"
+                }`}
+                aria-label="Win a free drop"
+                title="Win a free drop"
+              >
+                <Gift className="w-5 h-5" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="p-1.5 rounded-lg text-ink hover:bg-gray-100 cursor-pointer"
+                aria-label="Search drops"
+              >
+                <Search className="w-5 h-5" />
+              </button>
+            </div>
 
+            {/* Center Emblem (Absolute centered vertically & horizontally) */}
+            <Link
+              to="/"
+              className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center justify-center group"
+              aria-label="THE TOYZ DEPT. Home"
+            >
+              <div className="w-7 h-7 rounded-lg bg-[#E31837] flex items-center justify-center text-white font-display font-extrabold text-sm shadow-sm">
+                T
+              </div>
+              <span className="font-display font-extrabold text-[8px] tracking-widest text-ink uppercase mt-0.5 leading-none">
+                TOYZ DEPT
+              </span>
+            </Link>
+
+            {/* Right Group: Account, Wishlist, Shopping Bag */}
+            <div className="flex items-center gap-1">
+              <Link
+                to={user ? "/account" : "/login"}
+                className="p-1.5 rounded-lg text-ink hover:bg-gray-100"
+                aria-label={user ? "Account" : "Sign In"}
+              >
+                <User className="w-5 h-5" />
+              </Link>
+              <Link
+                to={user ? "/account?tab=wishlist" : "/login"}
+                className="p-1.5 rounded-lg text-ink hover:bg-gray-100"
+                aria-label="Wishlist"
+              >
+                <Heart className="w-5 h-5" />
+              </Link>
+              <button
+                type="button"
+                onClick={openCart}
+                className="relative p-1.5 rounded-lg text-ink hover:bg-gray-100 cursor-pointer"
+                aria-label={`Shopping bag with ${cartCount} items`}
+              >
+                <ShoppingBag className="w-5 h-5" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#E31837] text-white text-[9px] font-display font-extrabold flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Desktop Bar (lg+) */}
+          <div className="hidden lg:flex items-center justify-between h-16 gap-3">
+            {/* Left: Brand Icon & Name */}
+            <div className="flex items-center gap-2.5 flex-shrink-0">
               <Link
                 to="/"
                 className="group flex items-center gap-2.5 flex-shrink-0 whitespace-nowrap"
                 aria-label="THE TOYZ DEPT. Home"
               >
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#E31837] flex items-center justify-center text-white font-display font-extrabold text-base sm:text-lg shadow-sm group-hover:scale-105 transition-transform flex-shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#E31837] flex items-center justify-center text-white font-display font-extrabold text-lg shadow-sm group-hover:scale-105 transition-transform flex-shrink-0">
                   T
                 </div>
                 <div className="flex flex-col leading-none">
-                  <span className="font-display font-extrabold text-base sm:text-xl tracking-tight text-ink whitespace-nowrap">
+                  <span className="font-display font-extrabold text-xl tracking-tight text-ink whitespace-nowrap">
                     THE TOYZ DEPT<span className="text-[#E31837]">.</span>
                   </span>
-                  <span className="font-mono text-[9px] tracking-widest text-gray-400 uppercase font-bold hidden sm:block">
+                  <span className="font-mono text-[9px] tracking-widest text-gray-400 uppercase font-bold">
                     BENGALURU // 3D DROPS
                   </span>
                 </div>
@@ -281,8 +365,8 @@ export function Header() {
               </Link>
             </nav>
 
-            {/* Right Action Icons (Search, Wishlist, Account, Bag) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+            {/* Right Action Icons (Desktop lg+) */}
+            <div className="hidden lg:flex items-center gap-2 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
@@ -393,8 +477,8 @@ export function Header() {
           </div>
         </div>
 
-        {/* ── Category Icon Bar Strip ──────────────────────────────────── */}
-        <div className="border-t border-gray-100 bg-white">
+        {/* ── Category Icon Bar Strip (Desktop lg+ so mobile matches clean top nav) ── */}
+        <div className="hidden lg:block border-t border-gray-100 bg-white">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div className="flex items-center justify-start sm:justify-center gap-4 sm:gap-7 overflow-x-auto no-scrollbar py-2">
               {CATEGORY_STRIP.map((item) => {

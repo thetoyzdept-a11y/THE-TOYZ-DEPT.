@@ -16,7 +16,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="mt-12 pb-20 sm:pb-16 bg-[#0B0B0B] text-white">
+    <footer className="mt-12 pb-36 lg:pb-16 bg-[#0B0B0B] text-white">
       {/* ── Dawbu-Style Pastel Pink Newsletter Banner ────────────────── */}
       <div className="bg-white pt-4 px-3 sm:px-6 lg:px-8 pb-8">
         <div className="max-w-7xl mx-auto rounded-3xl bg-[#FAD1E6] px-6 py-10 sm:py-14 text-center">
