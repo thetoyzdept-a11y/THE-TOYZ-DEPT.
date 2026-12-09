@@ -145,6 +145,7 @@ adminRouter.get("/products", async (c) => {
         (SELECT SUM(stock) FROM product_variants WHERE product_id = p.id) as total_stock
       FROM products p
       LEFT JOIN categories c ON p.category_id = c.id
+      WHERE p.status != 'archived'
       ORDER BY p.created_at DESC
     `)
     .all<any>();
@@ -169,6 +170,10 @@ adminRouter.post("/products", async (c) => {
       weight: z.number().optional(),
       status: z.enum(["draft", "active", "archived"]).default("draft"),
       isFeatured: z.boolean().default(false),
+      showInHero: z.boolean().default(false),
+      showInMostSearched: z.boolean().default(true),
+      showInFanFavourites: z.boolean().default(true),
+      showInNewArrivals: z.boolean().default(true),
       images: z.array(z.string()).optional(),
       variants: z.array(z.object({
         name: z.string(),
@@ -186,14 +191,23 @@ adminRouter.post("/products", async (c) => {
     }
 
     const data = parsed.data;
+    const duplicate = await c.env.DB
+      .prepare("SELECT id FROM products WHERE slug = ? AND status != 'archived'")
+      .bind(data.slug)
+      .first();
+    if (duplicate) {
+      return c.json({ error: "Duplicate Slug", message: `A product with slug "${data.slug}" already exists.` }, 400);
+    }
+
     const productId = "prod_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
 
     await c.env.DB
       .prepare(`
         INSERT INTO products (
           id, name, slug, description, short_description, category_id, base_price, compare_price,
-          material, dimensions, weight, status, is_featured
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          material, dimensions, weight, status, is_featured,
+          show_in_hero, show_in_most_searched, show_in_fan_favourites, show_in_new_arrivals
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       .bind(
         productId,
@@ -208,7 +222,11 @@ adminRouter.post("/products", async (c) => {
         data.dimensions ?? null,
         data.weight ?? null,
         data.status ?? "draft",
-        data.isFeatured ? 1 : 0
+        data.isFeatured ? 1 : 0,
+        data.showInHero ? 1 : 0,
+        data.showInMostSearched ? 1 : 0,
+        data.showInFanFavourites ? 1 : 0,
+        data.showInNewArrivals ? 1 : 0
       )
       .run();
 
@@ -253,6 +271,8 @@ adminRouter.put("/products/:id", async (c) => {
     const id = c.req.param("id");
     const body = await c.req.json();
 
+    const toFlag = (val: any) => (val === undefined || val === null ? null : val ? 1 : 0);
+
     await c.env.DB
       .prepare(`
         UPDATE products SET
@@ -268,6 +288,10 @@ adminRouter.put("/products/:id", async (c) => {
           weight = COALESCE(?, weight),
           status = COALESCE(?, status),
           is_featured = COALESCE(?, is_featured),
+          show_in_hero = COALESCE(?, show_in_hero),
+          show_in_most_searched = COALESCE(?, show_in_most_searched),
+          show_in_fan_favourites = COALESCE(?, show_in_fan_favourites),
+          show_in_new_arrivals = COALESCE(?, show_in_new_arrivals),
           updated_at = datetime('now')
         WHERE id = ?
       `)
@@ -283,7 +307,11 @@ adminRouter.put("/products/:id", async (c) => {
         body.dimensions ?? null,
         body.weight !== undefined && body.weight !== null ? body.weight : null,
         body.status ?? null,
-        body.isFeatured !== undefined && body.isFeatured !== null ? (body.isFeatured ? 1 : 0) : null,
+        toFlag(body.isFeatured),
+        toFlag(body.showInHero),
+        toFlag(body.showInMostSearched),
+        toFlag(body.showInFanFavourites),
+        toFlag(body.showInNewArrivals),
         id
       )
       .run();
@@ -341,17 +369,52 @@ adminRouter.put("/products/:id", async (c) => {
   }
 });
 
-// DELETE /api/admin/products/:id (Soft archive)
+// DELETE /api/admin/products/:id (Hard delete if unreferenced, or safe archive if historical orders exist)
 adminRouter.delete("/products/:id", async (c) => {
-  const id = c.req.param("id");
-  await c.env.DB
-    .prepare("UPDATE products SET status = 'archived', updated_at = datetime('now') WHERE id = ?")
-    .bind(id)
-    .run();
+  try {
+    const id = c.req.param("id");
+    await c.env.DB.prepare("DELETE FROM cart_items WHERE product_id = ?").bind(id).run();
+    await c.env.DB.prepare("DELETE FROM wishlist_items WHERE product_id = ?").bind(id).run();
 
-  edgeProductCache.clear();
-  edgeCategoryCache.clear();
-  return c.json({ message: "Product archived successfully" });
+    const orderRef = await c.env.DB
+      .prepare("SELECT COUNT(*) as cnt FROM order_items WHERE product_id = ?")
+      .bind(id)
+      .first<{ cnt: number }>();
+
+    if ((orderRef?.cnt || 0) === 0) {
+      await c.env.DB.prepare("DELETE FROM reviews WHERE product_id = ?").bind(id).run();
+      await c.env.DB.prepare("DELETE FROM product_images WHERE product_id = ?").bind(id).run();
+      await c.env.DB.prepare("DELETE FROM product_variants WHERE product_id = ?").bind(id).run();
+      await c.env.DB.prepare("DELETE FROM products WHERE id = ?").bind(id).run();
+    } else {
+      await c.env.DB
+        .prepare(`
+          UPDATE products SET
+            status = 'archived',
+            show_in_hero = 0,
+            show_in_most_searched = 0,
+            show_in_fan_favourites = 0,
+            show_in_new_arrivals = 0,
+            updated_at = datetime('now')
+          WHERE id = ?
+        `)
+        .bind(id)
+        .run();
+    }
+
+    edgeProductCache.clear();
+    edgeCategoryCache.clear();
+    return c.json({
+      success: true,
+      hardDeleted: (orderRef?.cnt || 0) === 0,
+      message:
+        (orderRef?.cnt || 0) === 0
+          ? "Product permanently deleted from catalog."
+          : "Product removed from store & catalog (archived cleanly to protect historical order records).",
+    });
+  } catch (err: any) {
+    return c.json({ error: "Delete Failed", message: err.message }, 500);
+  }
 });
 
 // ── 3. Order Management ───────────────────────────────────────────────

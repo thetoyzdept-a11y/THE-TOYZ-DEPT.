@@ -185,6 +185,10 @@ export function AdminDashboardPage() {
   const [editStatus, setEditStatus] = useState("active");
   const [editImage, setEditImage] = useState("");
   const [editColor, setEditColor] = useState("");
+  const [editHero, setEditHero] = useState(false);
+  const [editMostSearched, setEditMostSearched] = useState(true);
+  const [editFanFavourites, setEditFanFavourites] = useState(true);
+  const [editNewArrivals, setEditNewArrivals] = useState(true);
   const [showEditPresetsPicker, setShowEditPresetsPicker] = useState(false);
 
   // Modal & Edit States
@@ -199,6 +203,10 @@ export function AdminDashboardPage() {
   const [newProdImage, setNewProdImage] = useState("");
   const [newProdColor, setNewProdColor] = useState("Obsidian Matte Black");
   const [newProdStock, setNewProdStock] = useState("25");
+  const [newProdHero, setNewProdHero] = useState(false);
+  const [newProdMostSearched, setNewProdMostSearched] = useState(true);
+  const [newProdFanFavourites, setNewProdFanFavourites] = useState(true);
+  const [newProdNewArrivals, setNewProdNewArrivals] = useState(true);
   const [showCreatePresetsPicker, setShowCreatePresetsPicker] = useState(false);
 
   // Admin Password Management State
@@ -380,6 +388,10 @@ export function AdminDashboardPage() {
         description: quickEditProduct.description || undefined,
         status: editStatus,
         isFeatured: quickEditProduct.is_featured,
+        showInHero: editHero,
+        showInMostSearched: editMostSearched,
+        showInFanFavourites: editFanFavourites,
+        showInNewArrivals: editNewArrivals,
         image: editImage || undefined,
         stock: !isNaN(stockNum) ? stockNum : undefined,
       });
@@ -398,6 +410,49 @@ export function AdminDashboardPage() {
       alert("Failed to update product: " + err.message);
     } finally {
       setSavingProduct(false);
+    }
+  };
+
+  const handleToggleProductPlacement = async (
+    prod: any,
+    field: "showInHero" | "showInMostSearched" | "showInFanFavourites" | "showInNewArrivals"
+  ) => {
+    const dbKeyMap = {
+      showInHero: "show_in_hero",
+      showInMostSearched: "show_in_most_searched",
+      showInFanFavourites: "show_in_fan_favourites",
+      showInNewArrivals: "show_in_new_arrivals",
+    } as const;
+    const dbKey = dbKeyMap[field];
+    const nextVal = !Boolean(Number(prod[dbKey]));
+
+    setProducts((prev) =>
+      prev.map((item) => (item.id === prod.id ? { ...item, [dbKey]: nextVal ? 1 : 0 } : item))
+    );
+
+    try {
+      await api.updateAdminProduct(prod.id, { [field]: nextVal });
+    } catch (err: any) {
+      alert("Failed to update storefront placement: " + (err.message || "Error"));
+      await loadAllAdminData();
+    }
+  };
+
+  const handleDeleteProduct = async (prod: any) => {
+    if (
+      !confirm(
+        `Delete "${prod.name}" from the catalogue? If this product has no past orders it will be permanently removed; otherwise it will be archived off the store.`
+      )
+    ) {
+      return;
+    }
+    try {
+      const res = await api.archiveAdminProduct(prod.id);
+      setProducts((prev) => prev.filter((item) => item.id !== prod.id));
+      alert(res.message || "Product deleted from catalog.");
+      await loadAllAdminData();
+    } catch (err: any) {
+      alert("Delete failed: " + (err.message || "Error"));
     }
   };
 
@@ -473,7 +528,11 @@ export function AdminDashboardPage() {
         material: newProdColor ? `${newProdMaterial} (${newProdColor})` : newProdMaterial,
         description: newProdDesc,
         status: newProdStatus,
-        isFeatured: true,
+        isFeatured: newProdFanFavourites,
+        showInHero: newProdHero,
+        showInMostSearched: newProdMostSearched,
+        showInFanFavourites: newProdFanFavourites,
+        showInNewArrivals: newProdNewArrivals,
         images: newProdImage ? [newProdImage] : [],
         variants: [
           {
@@ -1108,6 +1167,7 @@ export function AdminDashboardPage() {
                     <th className="p-3">Category</th>
                     <th className="p-3">Price</th>
                     <th className="p-3">Inventory</th>
+                    <th className="p-3">Homepage Sections</th>
                     <th className="p-3">Status</th>
                     <th className="p-3 text-right">Actions</th>
                   </tr>
@@ -1159,6 +1219,33 @@ export function AdminDashboardPage() {
                         </span>
                       </td>
                       <td className="p-3">
+                        <div className="flex flex-wrap gap-1 max-w-[230px]">
+                          {[
+                            { key: "showInHero" as const, db: "show_in_hero", label: "Hero" },
+                            { key: "showInMostSearched" as const, db: "show_in_most_searched", label: "Searched" },
+                            { key: "showInFanFavourites" as const, db: "show_in_fan_favourites", label: "Favs" },
+                            { key: "showInNewArrivals" as const, db: "show_in_new_arrivals", label: "Arrivals" },
+                          ].map((sec) => {
+                            const active = Boolean(Number(p[sec.db]));
+                            return (
+                              <button
+                                key={sec.key}
+                                type="button"
+                                onClick={() => handleToggleProductPlacement(p, sec.key)}
+                                title={`Toggle ${sec.label} visibility on homepage`}
+                                className={`px-1.5 py-0.5 text-[9px] font-bold uppercase border cursor-pointer transition-colors ${
+                                  active
+                                    ? "bg-ink text-lime border-ink"
+                                    : "bg-cream text-ink-muted border-ink/25 hover:border-ink"
+                                }`}
+                              >
+                                {active ? "✓ " : ""}{sec.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </td>
+                      <td className="p-3">
                         <span className={`px-2 py-0.5 text-[10px] uppercase font-bold border border-ink ${
                           p.status === "active" ? "bg-lime text-ink" : "bg-cream-dark text-ink"
                         }`}>
@@ -1175,8 +1262,12 @@ export function AdminDashboardPage() {
                               setEditStatus(p.status || "active");
                               setEditImage(p.primary_image || "");
                               setEditColor(p.material || "Obsidian Matte Black");
+                              setEditHero(Boolean(Number(p.show_in_hero)));
+                              setEditMostSearched(Boolean(Number(p.show_in_most_searched)));
+                              setEditFanFavourites(Boolean(Number(p.show_in_fan_favourites)));
+                              setEditNewArrivals(Boolean(Number(p.show_in_new_arrivals)));
                             }}
-                            className="px-2 py-1 bg-ink text-cream hover:bg-lime hover:text-ink uppercase font-bold text-[10px] inline-flex items-center gap-1 border border-ink"
+                            className="px-2 py-1 bg-ink text-cream hover:bg-lime hover:text-ink uppercase font-bold text-[10px] inline-flex items-center gap-1 border border-ink cursor-pointer"
                           >
                             <Edit className="w-3 h-3" /> Quick Edit
                           </button>
@@ -1186,6 +1277,14 @@ export function AdminDashboardPage() {
                           >
                             <Eye className="w-3 h-3" /> View
                           </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProduct(p)}
+                            title="Delete product"
+                            className="px-2 py-1 bg-cream border border-ink text-coral hover:bg-coral hover:text-white uppercase font-bold text-[10px] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          >
+                            <Trash2 className="w-3 h-3" /> Delete
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -3012,6 +3111,30 @@ export function AdminDashboardPage() {
                   />
                 </div>
 
+                <div className="p-3 bg-cream-light border-2 border-ink space-y-2">
+                  <label className="block font-bold uppercase text-ink">
+                    Homepage Storefront Sections
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" checked={newProdHero} onChange={(e) => setNewProdHero(e.target.checked)} />
+                      <span>Hero Banner Carousel</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" checked={newProdMostSearched} onChange={(e) => setNewProdMostSearched(e.target.checked)} />
+                      <span>Most Searched</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" checked={newProdFanFavourites} onChange={(e) => setNewProdFanFavourites(e.target.checked)} />
+                      <span>Fan Favourites</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" checked={newProdNewArrivals} onChange={(e) => setNewProdNewArrivals(e.target.checked)} />
+                      <span>New Arrivals</span>
+                    </label>
+                  </div>
+                </div>
+
                 <div className="flex gap-2 pt-2 border-t border-ink/20">
                   <button type="submit" className="btn-primary flex-1 py-2 text-xs">
                     Drop Product to Store 🚀
@@ -3593,6 +3716,30 @@ export function AdminDashboardPage() {
                     <option value="draft">Draft (Hidden)</option>
                     <option value="archived">Archived</option>
                   </select>
+                </div>
+
+                <div className="p-3 bg-cream-light border-2 border-ink space-y-2">
+                  <label className="block font-bold uppercase text-ink">
+                    Homepage Storefront Placements
+                  </label>
+                  <div className="grid grid-cols-2 gap-2 text-[11px]">
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" checked={editHero} onChange={(e) => setEditHero(e.target.checked)} />
+                      <span>Hero Banner Carousel</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" checked={editMostSearched} onChange={(e) => setEditMostSearched(e.target.checked)} />
+                      <span>Most Searched</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" checked={editFanFavourites} onChange={(e) => setEditFanFavourites(e.target.checked)} />
+                      <span>Fan Favourites</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" checked={editNewArrivals} onChange={(e) => setEditNewArrivals(e.target.checked)} />
+                      <span>New Arrivals</span>
+                    </label>
+                  </div>
                 </div>
 
                 <div className="flex gap-2 pt-2 border-t border-ink/20">

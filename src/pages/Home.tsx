@@ -167,10 +167,64 @@ export function HomePage() {
     carouselRef.current.scrollBy({ left: offset, behavior: "smooth" });
   };
 
-  const mostSearched = products.slice(0, 8);
-  const fanFavourites = products.slice(0, 12);
+  const isFlagOn = (val: any, defaultVal = false) =>
+    val === undefined || val === null ? defaultVal : Boolean(Number(val));
 
-  const filteredArrivals = products.filter((p) => {
+  const heroProducts = products.filter((p) => isFlagOn(p.show_in_hero, false));
+  const HERO_THEMES = [
+    {
+      bgClass: "bg-gradient-to-br from-[#0C4A38] via-[#093D2E] to-[#062B20]",
+      accentText: "text-emerald-200",
+      headlineColor: "text-white",
+      accentPill: "Code: WELCOME10 • 10% OFF",
+      ctaBg: "bg-[#FFE600] text-[#111111]",
+      eyebrow: "FEATURED HERO DROP",
+    },
+    {
+      bgClass: "bg-gradient-to-br from-[#141821] via-[#1C2230] to-[#11151E]",
+      accentText: "text-amber-300",
+      headlineColor: "text-white",
+      accentPill: "Code: TOYZ20 • ₹200 OFF",
+      ctaBg: "bg-[#E51E2B] text-white",
+      eyebrow: "STUDIO SPOTLIGHT",
+    },
+    {
+      bgClass: "bg-gradient-to-br from-[#4C1D3D] via-[#3B152F] to-[#290D20]",
+      accentText: "text-pink-200",
+      headlineColor: "text-white",
+      accentPill: "Free Shipping Above ₹999",
+      ctaBg: "bg-[#FFE600] text-[#111111]",
+      eyebrow: "LIMITED PRECISION DROP",
+    },
+  ];
+
+  const activeHeroSlides =
+    heroProducts.length > 0
+      ? heroProducts.map((p, idx) => {
+          const theme = HERO_THEMES[idx % HERO_THEMES.length];
+          return {
+            id: p.id,
+            ...theme,
+            eyebrow: p.category_name ? `${p.category_name.toUpperCase()} // HERO DROP` : theme.eyebrow,
+            title: p.name,
+            subtitle:
+              p.short_description ||
+              "Precision engineered in Bengaluru with 0.12mm tolerances & fast 24–48h dispatch.",
+            ctaLabel: "View Drop",
+            ctaLink: `/products/${p.slug}`,
+            image: p.primary_image || "/images/products/dragon-1.jpg",
+            productName: p.name,
+            productPrice: `Rs. ${Math.round(p.base_price / 100).toLocaleString("en-IN")}`,
+            productLink: `/products/${p.slug}`,
+          };
+        })
+      : HERO_SLIDES;
+
+  const mostSearched = products.filter((p) => isFlagOn(p.show_in_most_searched, true));
+  const fanFavourites = products.filter((p) => isFlagOn(p.show_in_fan_favourites, true));
+  const arrivalsPool = products.filter((p) => isFlagOn(p.show_in_new_arrivals, true));
+
+  const filteredArrivals = arrivalsPool.filter((p) => {
     if (arrivalTab === "all") return true;
     if (arrivalTab === "collectibles") return p.category_slug === "collectibles";
     if (arrivalTab === "desk-objects") return p.category_slug === "desk-objects";
@@ -180,7 +234,8 @@ export function HomePage() {
     return true;
   });
 
-  const slide = HERO_SLIDES[activeSlide];
+  const safeSlideIdx = activeHeroSlides.length > 0 ? activeSlide % activeHeroSlides.length : 0;
+  const slide = activeHeroSlides[safeSlideIdx] || HERO_SLIDES[0];
 
   return (
     <div className="bg-white min-h-screen">
@@ -258,7 +313,7 @@ export function HomePage() {
           <button
             type="button"
             onClick={() =>
-              setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+              setActiveSlide((prev) => (prev - 1 + activeHeroSlides.length) % activeHeroSlides.length)
             }
             aria-label="Previous hero slide"
             className="hidden lg:flex absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-[#111111] border border-[#111111] items-center justify-center shadow-sm hover:bg-[#FFE600] cursor-pointer"
@@ -267,7 +322,7 @@ export function HomePage() {
           </button>
           <button
             type="button"
-            onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+            onClick={() => setActiveSlide((prev) => (prev + 1) % activeHeroSlides.length)}
             aria-label="Next hero slide"
             className="hidden lg:flex absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-[#111111] border border-[#111111] items-center justify-center shadow-sm hover:bg-[#FFE600] cursor-pointer"
           >
@@ -275,14 +330,14 @@ export function HomePage() {
           </button>
 
           <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
-            {HERO_SLIDES.map((s, idx) => (
+            {activeHeroSlides.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setActiveSlide(idx)}
                 aria-label={`Go to slide ${idx + 1}`}
                 className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  activeSlide === idx ? "w-5 bg-[#FFE600]" : "w-1.5 bg-white/40"
+                  safeSlideIdx === idx ? "w-5 bg-[#FFE600]" : "w-1.5 bg-white/40"
                 }`}
               />
             ))}

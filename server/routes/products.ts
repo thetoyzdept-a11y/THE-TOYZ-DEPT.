@@ -55,7 +55,8 @@ async function getAllActiveProducts(db: any) {
       SELECT 
         p.id, p.name, p.slug, p.description, p.short_description,
         p.base_price, p.compare_price, p.material, p.dimensions, p.weight,
-        p.status, p.is_featured, p.created_at,
+        p.status, p.is_featured, p.show_in_hero, p.show_in_most_searched,
+        p.show_in_fan_favourites, p.show_in_new_arrivals, p.created_at,
         c.id as category_id, c.name as category_name, c.slug as category_slug,
         (SELECT url FROM product_images WHERE product_id = p.id AND is_primary = 1 LIMIT 1) as primary_image,
         (SELECT SUM(stock) FROM product_variants WHERE product_id = p.id AND is_active = 1) as total_stock
@@ -115,7 +116,8 @@ productsRouter.get("/products", async (c) => {
     SELECT 
       p.id, p.name, p.slug, p.description, p.short_description,
       p.base_price, p.compare_price, p.material, p.dimensions, p.weight,
-      p.status, p.is_featured, p.created_at,
+      p.status, p.is_featured, p.show_in_hero, p.show_in_most_searched,
+      p.show_in_fan_favourites, p.show_in_new_arrivals, p.created_at,
       c.id as category_id, c.name as category_name, c.slug as category_slug,
       (SELECT url FROM product_images WHERE product_id = p.id AND is_primary = 1 LIMIT 1) as primary_image,
       (SELECT SUM(stock) FROM product_variants WHERE product_id = p.id AND is_active = 1) as total_stock

@@ -15,8 +15,13 @@ export interface StoreProduct {
   category_name?: string | null;
   category_slug?: string | null;
   material?: string | null;
+  short_description?: string | null;
   total_stock?: number | null;
   is_featured?: number | boolean;
+  show_in_hero?: number | boolean;
+  show_in_most_searched?: number | boolean;
+  show_in_fan_favourites?: number | boolean;
+  show_in_new_arrivals?: number | boolean;
 }
 
 interface ProductCardProps {
