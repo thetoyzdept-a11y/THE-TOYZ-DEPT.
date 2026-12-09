@@ -10,85 +10,96 @@
   }
 
   body {
-    @apply bg-cream text-ink font-body selection:bg-lime selection:text-ink;
+    @apply bg-white text-ink font-body selection:bg-dawbu-yellow selection:text-ink;
     min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display font-bold tracking-tight;
+    @apply font-display font-extrabold tracking-tight;
   }
 }
 
 @layer components {
-  /* Neo-brutalist buttons */
+  /* Modern Pop Storefront & Console Buttons */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-lime text-ink font-display font-bold text-sm uppercase tracking-wider border-2 border-ink shadow-brutal hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 bg-dawbu-red text-white font-display font-bold text-sm tracking-wide rounded-xl hover:bg-dawbu-red-dark active:scale-[0.98] transition-all duration-150 shadow-sm disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-cream-light text-ink font-display font-bold text-sm uppercase tracking-wider border-2 border-ink shadow-brutal hover:bg-cream-dark hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 bg-white text-ink font-display font-bold text-sm tracking-wide border border-gray-300 rounded-xl hover:bg-gray-50 hover:border-gray-400 active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-coral text-cream font-display font-bold text-sm uppercase tracking-wider border-2 border-ink shadow-brutal hover:bg-coral-dark hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 bg-dawbu-yellow text-ink font-display font-extrabold text-sm tracking-wide rounded-xl hover:brightness-95 active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-ink text-cream font-display font-bold text-sm uppercase tracking-wider border-2 border-ink shadow-brutal hover:bg-ink-light hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-3 bg-gray-900 text-white font-display font-bold text-sm tracking-wide rounded-xl hover:bg-black active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
   }
 
-  /* Neo-brutalist card */
+  /* Clean Modern Rounded Cards (keeps class name compatibility across admin & static pages) */
   .card-brutal {
-    @apply bg-cream-light border-2 border-ink shadow-brutal rounded-none transition-all duration-150;
+    @apply bg-white border border-gray-200 rounded-2xl shadow-sm transition-all duration-150;
   }
 
   .card-brutal-hover {
-    @apply bg-cream-light border-2 border-ink shadow-brutal hover:shadow-brutal-lg hover:-translate-y-1 transition-all duration-200;
+    @apply bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-pop hover:-translate-y-1 transition-all duration-200;
   }
 
   /* Badges */
   .badge-lime {
-    @apply inline-flex items-center px-2 py-0.5 text-xs font-mono font-bold uppercase tracking-wider bg-lime text-ink border border-ink;
+    @apply inline-flex items-center px-2.5 py-0.5 text-[11px] font-display font-extrabold uppercase tracking-wider bg-dawbu-yellow text-ink rounded-md;
   }
 
   .badge-coral {
-    @apply inline-flex items-center px-2 py-0.5 text-xs font-mono font-bold uppercase tracking-wider bg-coral text-cream border border-ink;
+    @apply inline-flex items-center px-2.5 py-0.5 text-[11px] font-display font-extrabold uppercase tracking-wider bg-dawbu-red text-white rounded-md;
   }
 
   .badge-ink {
-    @apply inline-flex items-center px-2 py-0.5 text-xs font-mono font-bold uppercase tracking-wider bg-ink text-cream border border-ink;
+    @apply inline-flex items-center px-2.5 py-0.5 text-[11px] font-display font-bold uppercase tracking-wider bg-gray-900 text-white rounded-md;
   }
 
   .badge-muted {
-    @apply inline-flex items-center px-2 py-0.5 text-xs font-mono font-bold uppercase tracking-wider bg-cream-dark text-ink-muted border border-ink;
+    @apply inline-flex items-center px-2.5 py-0.5 text-[11px] font-display font-bold uppercase tracking-wider bg-gray-100 text-gray-600 rounded-md;
   }
 
   /* Form Elements */
   .input-brutal {
-    @apply w-full bg-cream-light border-2 border-ink text-ink font-mono text-sm px-4 py-3 placeholder-ink-muted/60 transition-all duration-150 focus:outline-none focus:bg-cream-light focus:border-ink focus:ring-2 focus:ring-lime focus:shadow-brutal-sm;
+    @apply w-full bg-white border border-gray-300 rounded-xl text-ink font-body text-sm px-4 py-3 placeholder-gray-400 transition-all duration-150 focus:outline-none focus:border-dawbu-red focus:ring-2 focus:ring-dawbu-red/20;
   }
 
   .glow-lime {
-    box-shadow: 0 0 20px -3px rgba(217, 255, 67, 0.45);
+    box-shadow: 0 0 20px -3px rgba(255, 230, 0, 0.45);
   }
 
   .glow-coral {
-    box-shadow: 0 0 20px -3px rgba(255, 105, 75, 0.45);
+    box-shadow: 0 0 20px -3px rgba(227, 24, 55, 0.35);
   }
 }
 
-/* Custom scrollbars */
+/* Hide scrollbars cleanly */
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom sleek page scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #F5F1E8;
-  border-left: 1px solid #191919;
+  background: #F8F9FA;
 }
 ::-webkit-scrollbar-thumb {
-  background: #191919;
+  background: #D1D5DB;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #D9FF43;
+  background: #E31837;
 }

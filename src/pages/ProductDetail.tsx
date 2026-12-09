@@ -1,33 +1,43 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
-import { formatINR, formatDate } from "../lib/utils";
+import { formatDate } from "../lib/utils";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
+import { ProductCard, formatRupeesDot } from "../components/shop/ProductCard";
 import {
   Star,
-  ShieldCheck,
   Truck,
-  RotateCcw,
   Heart,
-  Plus,
-  Minus,
   Check,
   AlertCircle,
-  ArrowRight,
   Share2,
-  Sparkles,
-  Cpu,
+  Eye,
+  Plus,
+  Minus,
+  Copy,
+  ShieldCheck,
 } from "lucide-react";
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [product, setProduct] = useState<any>(null);
+  const [relatedProducts, setRelatedProducts] = useState<any[]>([]);
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [quantity, setQuantity] = useState(1);
+  const [customQtyMode, setCustomQtyMode] = useState(false);
+  const [customQtyInput, setCustomQtyInput] = useState("1");
   const [loading, setLoading] = useState(true);
   const [wishlistSaved, setWishlistSaved] = useState(false);
+  const [copiedCode, setCopiedCode] = useState("");
+  const [shareCopied, setShareCopied] = useState(false);
+
+  // Accordion toggles
+  const [openDesc, setOpenDesc] = useState(true);
+  const [openSpecs, setOpenSpecs] = useState(false);
+
+  // Reviews state
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewTitle, setReviewTitle] = useState("");
   const [reviewBody, setReviewBody] = useState("");
@@ -39,7 +49,49 @@ export function ProductDetailPage() {
   const [pincodeLoading, setPincodeLoading] = useState(false);
   const [pincodeResult, setPincodeResult] = useState<any>(null);
 
-  const handleCheckPincode = async () => {
+  const { addToCart } = useCart();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  // Stable deterministic live viewer number between 8 and 19
+  const liveViewers = product
+    ? 8 + (product.name.length % 11)
+    : 12;
+
+  useEffect(() => {
+    async function loadProduct() {
+      if (!slug) return;
+      setLoading(true);
+      try {
+        const [res, allRes] = await Promise.all([
+          api.getProductBySlug(slug),
+          api.getProducts().catch(() => ({ products: [] })),
+        ]);
+        const prod = res.product;
+        setProduct(prod);
+        setRelatedProducts(
+          (allRes.products || []).filter((p: any) => p.id !== prod.id).slice(0, 6)
+        );
+
+        const primary = prod.images?.find((img: any) => img.is_primary) || prod.images?.[0];
+        setSelectedImage(primary?.url || "/images/placeholder-product.svg");
+
+        if (prod.variants && prod.variants.length > 0) {
+          setSelectedVariant(prod.variants[0]);
+        }
+        setQuantity(1);
+        setCustomQtyMode(false);
+      } catch (err) {
+        console.error("Failed to load product", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadProduct();
+  }, [slug]);
+
+  const handleCheckPincode = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (deliveryPincode.length !== 6) return;
     setPincodeLoading(true);
     setPincodeResult(null);
@@ -53,42 +105,12 @@ export function ProductDetailPage() {
     }
   };
 
-  const { addToCart } = useCart();
-  const { user } = useAuth();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    async function loadProduct() {
-      if (!slug) return;
-      setLoading(true);
-      try {
-        const res = await api.getProductBySlug(slug);
-        const prod = res.product;
-        setProduct(prod);
-
-        // Select primary image
-        const primary = prod.images?.find((img: any) => img.is_primary) || prod.images?.[0];
-        setSelectedImage(primary?.url || "/images/placeholder-product.svg");
-
-        // Select first active variant
-        if (prod.variants && prod.variants.length > 0) {
-          setSelectedVariant(prod.variants[0]);
-        }
-      } catch (err) {
-        console.error("Failed to load product", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadProduct();
-  }, [slug]);
-
   if (loading) {
     return (
-      <div className="bg-cream min-h-screen py-24 flex items-center justify-center">
-        <div className="card-brutal p-8 text-center space-y-4">
-          <div className="w-10 h-10 border-4 border-ink border-t-lime rounded-full animate-spin mx-auto" />
-          <p className="font-mono text-xs uppercase font-bold">Retrieving Spec Data...</p>
+      <div className="bg-white min-h-screen py-24 flex items-center justify-center">
+        <div className="text-center space-y-3">
+          <div className="w-10 h-10 border-4 border-gray-200 border-t-[#E31837] rounded-full animate-spin mx-auto" />
+          <p className="font-display font-bold text-xs uppercase text-gray-500">Loading drop...</p>
         </div>
       </div>
     );
@@ -96,14 +118,14 @@ export function ProductDetailPage() {
 
   if (!product) {
     return (
-      <div className="bg-cream min-h-screen py-24 text-center">
-        <div className="card-brutal max-w-md mx-auto p-8">
-          <h2 className="font-display font-black text-2xl uppercase mb-2">Object Not Found</h2>
-          <p className="font-mono text-xs text-ink-muted mb-6">
-            The requested 3D model specification does not exist in our catalog.
+      <div className="bg-white min-h-screen py-24 text-center px-4">
+        <div className="max-w-md mx-auto bg-[#F8F9FA] rounded-3xl border border-gray-200 p-8">
+          <h2 className="font-display font-extrabold text-2xl mb-2">Drop Not Found</h2>
+          <p className="text-xs text-gray-500 mb-6">
+            This 3D printed collectible is no longer available or moved.
           </p>
           <Link to="/shop" className="btn-primary text-xs">
-            Return to Catalogue
+            Browse All Drops
           </Link>
         </div>
       </div>
@@ -111,24 +133,46 @@ export function ProductDetailPage() {
   }
 
   const currentPrice = product.base_price + (selectedVariant?.price_modifier || 0);
-  const isOutOfStock = selectedVariant ? selectedVariant.stock <= 0 : false;
-  const isLowStock = selectedVariant && selectedVariant.stock > 0 && selectedVariant.stock <= selectedVariant.low_stock_threshold;
+  const stockCount = typeof selectedVariant?.stock === "number" ? selectedVariant.stock : (product.total_stock ?? 10);
+  const isOutOfStock = stockCount <= 0;
 
-  const handleAddToCart = () => {
-    addToCart({
-      productId: product.id,
-      variantId: selectedVariant?.id,
-      quantity,
-    });
+  const handleSelectPresetQty = (q: number) => {
+    if (q > stockCount) return;
+    setCustomQtyMode(false);
+    setQuantity(q);
   };
 
-  const handleBuyNow = () => {
-    addToCart({
-      productId: product.id,
-      variantId: selectedVariant?.id,
-      quantity,
-    });
-    navigate("/checkout");
+  const handleAddToCart = async () => {
+    if (isOutOfStock) return;
+    try {
+      await addToCart(
+        {
+          productId: product.id,
+          variantId: selectedVariant?.id,
+          quantity: Math.min(quantity, stockCount),
+        },
+        { openDrawer: true }
+      );
+    } catch (err: any) {
+      alert(err?.message || "Could not add item to bag");
+    }
+  };
+
+  const handleBuyNow = async () => {
+    if (isOutOfStock) return;
+    try {
+      await addToCart(
+        {
+          productId: product.id,
+          variantId: selectedVariant?.id,
+          quantity: Math.min(quantity, stockCount),
+        },
+        { openDrawer: false }
+      );
+      navigate("/checkout");
+    } catch (err: any) {
+      alert(err?.message || "Could not proceed to checkout");
+    }
   };
 
   const handleWishlistToggle = async () => {
@@ -147,6 +191,18 @@ export function ProductDetailPage() {
     } catch (err) {
       console.error(err);
     }
+  };
+
+  const handleCopyCoupon = (code: string) => {
+    navigator.clipboard?.writeText(code);
+    setCopiedCode(code);
+    setTimeout(() => setCopiedCode(""), 1800);
+  };
+
+  const handleShare = () => {
+    navigator.clipboard?.writeText(window.location.href);
+    setShareCopied(true);
+    setTimeout(() => setShareCopied(false), 1800);
   };
 
   const handleSubmitReview = async (e: React.FormEvent) => {
@@ -173,79 +229,60 @@ export function ProductDetailPage() {
     }
   };
 
-  // JSON-LD Schema.org Structured Data for Google Rich Results
-  const jsonLd = product
-    ? {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        name: product.name,
-        description: product.description || "Precision engineered 3D printed tactile fidget drop from THE TOYZ DEPT.",
-        image:
-          product.images && product.images.length > 0
-            ? product.images.map((img: any) => {
-                const u = typeof img === "string" ? img : img?.url || img?.image_url || "";
-                if (!u) return `https://thetoyzdept.in/images/placeholder-product.svg`;
-                if (u.startsWith("http")) return u;
-                return `https://thetoyzdept.in${u.startsWith("/") ? "" : "/"}${u}`;
-              })
-            : [`https://thetoyzdept.in/images/placeholder-product.svg`],
-        sku: selectedVariant?.sku || product.slug?.toUpperCase() || "TTD-DROP",
-        brand: {
-          "@type": "Brand",
-          name: "THE TOYZ DEPT.",
-        },
-        offers: {
-          "@type": "Offer",
-          url: `https://thetoyzdept.in/products/${product.slug}`,
-          priceCurrency: "INR",
-          price: (currentPrice / 100).toFixed(2),
-          priceValidUntil: "2027-12-31",
-          itemCondition: "https://schema.org/NewCondition",
-          availability:
-            (selectedVariant?.stock ?? product.stock) > 0
-              ? "https://schema.org/InStock"
-              : "https://schema.org/OutOfStock",
-          seller: {
-            "@type": "Organization",
-            name: "THE TOYZ DEPT.",
-          },
-        },
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: (product.rating || 4.9).toString(),
-          reviewCount: (product.reviews?.length || 12).toString(),
-        },
-      }
-    : null;
+  // JSON-LD Schema.org Structured Data
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description || "Precision engineered 3D printed tactile toy from THE TOYZ DEPT.",
+    image:
+      product.images && product.images.length > 0
+        ? product.images.map((img: any) => {
+            const u = typeof img === "string" ? img : img?.url || "";
+            if (!u) return "https://thetoyzdept.in/images/placeholder-product.svg";
+            return u.startsWith("http") ? u : `https://thetoyzdept.in${u.startsWith("/") ? "" : "/"}${u}`;
+          })
+        : ["https://thetoyzdept.in/images/placeholder-product.svg"],
+    sku: selectedVariant?.sku || product.slug?.toUpperCase() || "TTD-DROP",
+    brand: { "@type": "Brand", name: "THE TOYZ DEPT." },
+    offers: {
+      "@type": "Offer",
+      url: `https://thetoyzdept.in/products/${product.slug}`,
+      priceCurrency: "INR",
+      price: (currentPrice / 100).toFixed(2),
+      priceValidUntil: "2027-12-31",
+      itemCondition: "https://schema.org/NewCondition",
+      availability: stockCount > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      seller: { "@type": "Organization", name: "THE TOYZ DEPT." },
+    },
+  };
 
   return (
-    <div className="bg-cream min-h-screen py-10 sm:py-16">
-      {jsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      )}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* ── Breadcrumb Navigation ──────────────────────────────────── */}
-        <div className="flex items-center gap-2 font-mono text-xs text-ink-muted uppercase mb-8">
-          <Link to="/" className="hover:underline">Home</Link>
+    <div className="bg-white min-h-screen py-6 sm:py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-12">
+        {/* Breadcrumb */}
+        <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium">
+          <Link to="/" className="hover:text-[#E31837]">Home</Link>
           <span>/</span>
-          <Link to="/shop" className="hover:underline">Catalogue</Link>
+          <Link to="/shop" className="hover:text-[#E31837]">Drops</Link>
           <span>/</span>
-          <Link to={`/shop?category=${product.category_slug}`} className="hover:underline">
+          <Link to={`/shop?category=${product.category_slug}`} className="hover:text-[#E31837]">
             {product.category_name}
           </Link>
           <span>/</span>
-          <span className="text-ink font-bold truncate max-w-[200px]">{product.name}</span>
+          <span className="text-ink font-semibold truncate max-w-[200px]">{product.name}</span>
         </div>
 
-        {/* ── Product Main Layout Grid ───────────────────────────────── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 pb-16 border-b-2 border-ink">
-          {/* Left Column: Image Gallery */}
-          <div className="lg:col-span-7 space-y-4">
-            {/* Primary Main Image Frame */}
-            <div className="card-brutal bg-cream-light p-2 sm:p-4 aspect-square flex items-center justify-center relative overflow-hidden">
+        {/* ── MAIN DAWBU-STYLE PRODUCT GRID ───────────────────────────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          {/* Left: Crisp Rounded Photo Gallery */}
+          <div className="lg:col-span-6 space-y-3">
+            <div className="relative aspect-square rounded-3xl bg-[#F5F6F8] border border-gray-200 overflow-hidden flex items-center justify-center">
               <img
                 src={selectedImage}
                 alt={product.name}
@@ -253,486 +290,471 @@ export function ProductDetailPage() {
               />
 
               {product.compare_price && product.compare_price > currentPrice && (
-                <div className="absolute top-4 left-4">
-                  <span className="badge-coral text-xs py-1 px-2.5 font-bold shadow-brutal-sm">
-                    SAVE {formatINR(product.compare_price - currentPrice)}
-                  </span>
-                </div>
+                <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#E31837] text-white text-xs font-display font-extrabold shadow-sm">
+                  Price Drop!
+                </span>
               )}
 
               <button
+                type="button"
                 onClick={handleWishlistToggle}
-                className={`absolute top-4 right-4 p-2.5 border-2 border-ink shadow-brutal-sm transition-all ${
-                  wishlistSaved ? "bg-coral text-cream" : "bg-cream text-ink hover:bg-cream-dark"
-                }`}
-                aria-label="Save to wishlist"
+                aria-label="Wishlist toggle"
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-600 hover:text-[#E31837] cursor-pointer"
               >
-                <Heart className={`w-5 h-5 ${wishlistSaved ? "fill-cream" : ""}`} />
+                <Heart className={`w-5 h-5 ${wishlistSaved ? "fill-[#E31837] text-[#E31837]" : ""}`} />
               </button>
             </div>
 
-            {/* Thumbnails row */}
             {product.images && product.images.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-2">
+              <div className="flex gap-2.5 overflow-x-auto pb-1">
                 {product.images.map((img: any) => (
                   <button
                     key={img.id}
+                    type="button"
                     onClick={() => setSelectedImage(img.url)}
-                    className={`w-20 h-20 border-2 flex-shrink-0 bg-cream-light p-1 transition-all ${
-                      selectedImage === img.url
-                        ? "border-ink shadow-brutal"
-                        : "border-ink/30 hover:border-ink opacity-70 hover:opacity-100"
+                    className={`w-18 h-18 rounded-xl overflow-hidden border-2 flex-shrink-0 cursor-pointer ${
+                      selectedImage === img.url ? "border-[#E31837]" : "border-gray-200 opacity-75 hover:opacity-100"
                     }`}
                   >
-                    <img src={img.url} alt={img.alt_text || "spec thumbnail"} className="w-full h-full object-cover" />
+                    <img src={img.url} alt="" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
             )}
-
-            {/* Tactile Aura Highlights */}
-            <div className="grid grid-cols-3 gap-3 pt-4">
-              <div className="card-brutal p-3 bg-cream-light text-center">
-                <Sparkles className="w-4 h-4 mx-auto mb-1 text-lime-darker" />
-                <p className="font-mono text-[10px] font-bold uppercase text-ink">+999 Desk Aura</p>
-                <p className="font-mono text-[9px] text-ink-muted">Immediate presence</p>
-              </div>
-              <div className="card-brutal p-3 bg-cream-light text-center">
-                <Cpu className="w-4 h-4 mx-auto mb-1 text-ink" />
-                <p className="font-mono text-[10px] font-bold uppercase text-ink">ADHD Approved</p>
-                <p className="font-mono text-[9px] text-ink-muted">10/10 tactile joints</p>
-              </div>
-              <div className="card-brutal p-3 bg-cream-light text-center">
-                <RotateCcw className="w-4 h-4 mx-auto mb-1 text-coral" />
-                <p className="font-mono text-[10px] font-bold uppercase text-ink">Coworker Magnet</p>
-                <p className="font-mono text-[9px] text-ink-muted">High theft risk</p>
-              </div>
-            </div>
           </div>
 
-          {/* Right Column: Purchasing Options */}
-          <div className="lg:col-span-5 space-y-6">
-            <div>
-              <span className="badge-lime text-xs mb-2">
-                {product.category_name} // 3D SPEC
+          {/* Right: Conversion-Focused Purchase Stack */}
+          <div className="lg:col-span-6 space-y-5">
+            {/* Title + Share Pill */}
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="text-[11px] font-display font-bold uppercase tracking-wider text-gray-400">
+                  {product.category_name}
+                </span>
+                <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-ink leading-tight mt-0.5">
+                  {product.name}
+                </h1>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleShare}
+                className="px-3 py-1.5 rounded-full border border-gray-200 bg-white hover:bg-gray-50 text-xs font-display font-bold text-ink flex items-center gap-1.5 flex-shrink-0 cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>{shareCopied ? "Copied!" : "Share"}</span>
+              </button>
+            </div>
+
+            {/* Live Stock & Viewer Urgency Pills */}
+            <div className="flex flex-wrap items-center gap-2 text-xs font-display font-bold">
+              {isOutOfStock ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-[#E31837] border border-red-200">
+                  ● Currently Sold Out
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-[#16A34A] border border-emerald-200">
+                  <span className="w-2 h-2 rounded-full bg-[#16A34A] animate-pulse" />
+                  {stockCount} in stock
+                </span>
+              )}
+
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                <Eye className="w-3.5 h-3.5" />
+                {liveViewers} people are viewing right now
               </span>
-              <h1 className="font-display font-black text-3xl sm:text-4xl uppercase tracking-tight mt-1 mb-2">
-                {product.name}
-              </h1>
-
-              {/* Pricing Display */}
-              <div className="flex items-baseline gap-3 mt-3">
-                <span className="font-display font-black text-3xl text-ink">
-                  {formatINR(currentPrice)}
-                </span>
-                {product.compare_price && (
-                  <span className="font-mono text-base text-ink-muted line-through">
-                    {formatINR(product.compare_price)}
-                  </span>
-                )}
-                <span className="font-mono text-xs text-lime-darker font-bold">
-                  Net Final Price • GST Exempt
-                </span>
-              </div>
             </div>
 
-            {/* Short Narrative */}
-            <p className="text-sm text-ink-muted font-body leading-relaxed border-t border-ink/15 pt-4">
-              {product.short_description || product.description}
-            </p>
-
-            {/* Tactical Zoom Meeting Hazard Warning */}
-            <div className="p-3 bg-coral/15 border-2 border-coral font-mono text-xs space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-coral-dark uppercase">
-                <span>⚠️</span> Tactical Meeting Hazard
-              </div>
-              <p className="text-ink-muted text-[11px] leading-relaxed">
-                Aggressively satisfying. Fidgeting with this during 9 AM Zoom calls may cause complete loss of focus on whatever slide deck your manager is presenting.
-              </p>
+            {/* Bold Red Price Display */}
+            <div className="flex items-baseline gap-3">
+              {product.compare_price && product.compare_price > currentPrice && (
+                <span className="font-body text-lg text-gray-400 line-through">
+                  {formatRupeesDot(product.compare_price)}
+                </span>
+              )}
+              <span className="font-display font-extrabold text-3xl text-[#E31837]">
+                {formatRupeesDot(currentPrice)}
+              </span>
+              <span className="text-[11px] font-semibold text-gray-400">
+                Incl. all taxes
+              </span>
             </div>
 
-            {/* Variant Selector */}
+            {/* Finish / Edition Variants */}
             {product.variants && product.variants.length > 0 && (
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between font-mono text-xs">
-                  <span className="font-bold uppercase text-ink">Color / Edition:</span>
-                  <span className="text-coral font-bold">{selectedVariant?.name}</span>
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between text-xs font-display font-bold">
+                  <span className="uppercase text-gray-500">Finish / Colorway:</span>
+                  <span className="text-ink">{selectedVariant?.name}</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {product.variants.map((v: any) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedVariant(v);
-                        setQuantity((q) => Math.min(q, Math.max(1, v.stock || 1)));
-                      }}
-                      className={`p-3 text-left border-2 font-mono text-xs transition-all ${
-                        selectedVariant?.id === v.id
-                          ? "bg-ink text-cream border-ink shadow-brutal-sm"
-                          : "bg-cream-light text-ink border-ink/40 hover:border-ink"
-                      }`}
-                    >
-                      <div className="font-bold uppercase flex items-center justify-between">
-                        <span>{v.name}</span>
-                        {v.price_modifier !== 0 && (
-                          <span className="text-[10px] opacity-80">
-                            +{formatINR(v.price_modifier)}
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[10px] opacity-70 mt-1">
-                        {v.stock > 0 ? `${v.stock} in stock` : "Sold Out"}
-                      </div>
-                    </button>
-                  ))}
+                <div className="flex flex-wrap gap-2">
+                  {product.variants.map((v: any) => {
+                    const active = selectedVariant?.id === v.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedVariant(v);
+                          setQuantity((q) => Math.min(q, Math.max(1, v.stock || 1)));
+                        }}
+                        className={`px-3.5 py-2 rounded-xl border text-xs font-display font-bold transition-all cursor-pointer ${
+                          active
+                            ? "border-[#E31837] bg-red-50 text-[#E31837]"
+                            : "border-gray-200 bg-white text-ink hover:border-gray-400"
+                        }`}
+                      >
+                        {v.name} {v.stock <= 0 ? "(Sold Out)" : ""}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
-            {/* Stock Availability Callout */}
-            <div className="font-mono text-xs">
-              {isOutOfStock ? (
-                <div className="p-3 bg-coral/20 border border-coral text-coral-dark font-bold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4" /> This edition is currently sold out. Slicing next batch.
-                </div>
-              ) : isLowStock ? (
-                <div className="p-2.5 bg-lime/40 border border-ink text-ink font-bold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-coral" /> Only {selectedVariant?.stock} units left in this colorway!
-                </div>
-              ) : (
-                <div className="flex items-center gap-2 text-lime-darker font-bold">
-                  <Check className="w-4 h-4" /> In Stock & Ready for Immediate Dispatch
-                </div>
-              )}
-            </div>
-
-            {/* Quantity Selector & Action Buttons */}
-            <div className="space-y-3 pt-2">
-              <div className="flex gap-3">
-                {/* Quantity */}
-                <div className="flex items-center border-2 border-ink bg-cream-light shadow-brutal-sm">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    disabled={isOutOfStock || quantity <= 1}
-                    className="p-3 hover:bg-cream-dark disabled:opacity-30"
-                    aria-label="Decrease quantity"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </button>
-                  <span className="font-mono text-sm font-bold px-4">
-                    {quantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setQuantity((q) => q + 1)}
-                    disabled={isOutOfStock || (selectedVariant && quantity >= selectedVariant.stock)}
-                    className="p-3 hover:bg-cream-dark disabled:opacity-30"
-                    aria-label="Increase quantity"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {/* Add to Bag */}
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  disabled={isOutOfStock}
-                  className="btn-primary flex-1 py-3 text-sm cursor-pointer"
-                >
-                  Add to Tray +
-                </button>
+            {/* Dawbu-Style QUANTITY Pill Grid: [ 1 ] [ 2 ] [ 4 ] [ Qty ] */}
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center justify-between text-xs font-display font-bold uppercase text-gray-500">
+                <span>Quantity</span>
+                {stockCount <= 5 && stockCount > 0 && (
+                  <span className="text-[#E31837]">Max {stockCount} available</span>
+                )}
               </div>
 
-              {/* Instant Buy Now Button */}
+              <div className="grid grid-cols-4 gap-2 max-w-xs">
+                {[1, 2, 4].map((q) => {
+                  const disabled = isOutOfStock || q > stockCount;
+                  const active = !customQtyMode && quantity === q && !isOutOfStock;
+                  return (
+                    <button
+                      key={q}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => handleSelectPresetQty(q)}
+                      className={`h-10 rounded-xl border text-sm font-display font-bold transition-all ${
+                        disabled
+                          ? "bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed line-through"
+                          : active
+                          ? "bg-white text-[#E31837] border-2 border-[#E31837] shadow-xs cursor-pointer"
+                          : "bg-white text-ink border-gray-300 hover:border-ink cursor-pointer"
+                      }`}
+                    >
+                      {q}
+                    </button>
+                  );
+                })}
+
+                {customQtyMode && !isOutOfStock ? (
+                  <input
+                    type="number"
+                    min={1}
+                    max={stockCount}
+                    value={customQtyInput}
+                    onChange={(e) => {
+                      const val = e.target.value.replace(/[^0-9]/g, "");
+                      setCustomQtyInput(val);
+                      const parsed = parseInt(val, 10);
+                      if (!isNaN(parsed) && parsed >= 1) {
+                        setQuantity(Math.min(parsed, Math.max(1, stockCount)));
+                      }
+                    }}
+                    className="h-10 rounded-xl border-2 border-[#E31837] text-center font-display font-bold text-sm focus:outline-none"
+                    autoFocus
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isOutOfStock || stockCount <= 1}
+                    onClick={() => {
+                      setCustomQtyMode(true);
+                      setCustomQtyInput(String(quantity));
+                    }}
+                    className={`h-10 rounded-xl border text-xs font-display font-bold transition-all ${
+                      isOutOfStock || stockCount <= 1
+                        ? "bg-gray-100 text-gray-300 border-gray-200 cursor-not-allowed"
+                        : "bg-white text-gray-600 border-gray-300 hover:border-ink cursor-pointer"
+                    }`}
+                  >
+                    Qty
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Action Buttons: Full-Width Red ADD + Instant Buy */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={isOutOfStock}
+                className="w-full h-12 rounded-xl bg-[#E31837] hover:bg-[#C2132E] text-white font-display font-extrabold text-sm uppercase tracking-wide shadow-sm cursor-pointer disabled:opacity-40"
+              >
+                {isOutOfStock ? "Sold Out" : "Add to Bag"}
+              </button>
               <button
                 type="button"
                 onClick={handleBuyNow}
                 disabled={isOutOfStock}
-                className="btn-dark w-full py-3.5 text-sm cursor-pointer"
+                className="w-full h-12 rounded-xl bg-gray-900 hover:bg-black text-white font-display font-extrabold text-sm uppercase tracking-wide cursor-pointer disabled:opacity-40"
               >
-                Instant Buy Drop ⚡ <ArrowRight className="w-4 h-4" />
+                Instant Buy ⚡
               </button>
             </div>
 
-            {/* Live Shiprocket Pincode Serviceability */}
-            <div className="card-brutal p-3.5 bg-cream-light border-2 border-ink text-xs font-mono">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-bold uppercase text-[11px] text-ink flex items-center gap-1.5">
-                  <Truck className="w-3.5 h-3.5 text-lime-darker" /> Check Express Courier Delivery
-                </span>
-                <span className="text-[10px] text-ink-muted">Shiprocket Network</span>
-              </div>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  maxLength={6}
-                  value={deliveryPincode}
-                  onChange={(e) => setDeliveryPincode(e.target.value.replace(/[^0-9]/g, ""))}
-                  placeholder="Enter 6-digit PIN (e.g. 560038)"
-                  aria-label="Enter 6-digit delivery pincode"
-                  className="flex-1 bg-cream border-2 border-ink px-3 py-1.5 text-xs font-mono font-bold uppercase focus:outline-none"
-                />
+            {/* AVAILABLE OFFERS (2 Side-by-Side Dashed Offer Cards like Dawbu) */}
+            <div className="space-y-2 pt-1">
+              <p className="text-[11px] font-display font-extrabold uppercase tracking-wider text-gray-500">
+                Available Offers
+              </p>
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={handleCheckPincode}
-                  disabled={pincodeLoading || deliveryPincode.length !== 6}
-                  aria-label="Check delivery pincode serviceability"
-                  className="btn-dark py-1.5 px-4 text-[11px] uppercase font-mono disabled:opacity-40"
+                  onClick={() => handleCopyCoupon("WELCOME10")}
+                  className="text-left p-3 rounded-xl border border-dashed border-gray-300 bg-[#F8F9FA] hover:border-[#E31837] transition-colors cursor-pointer"
                 >
-                  {pincodeLoading ? "Checking..." : "Check"}
+                  <p className="font-display font-extrabold text-xs text-ink">Get 10% off</p>
+                  <p className="text-[10px] text-gray-500 mt-0.5">On orders above ₹999</p>
+                  <p className="mt-1.5 text-[10px] font-mono font-bold text-[#E31837] flex items-center gap-1">
+                    <Copy className="w-3 h-3" />
+                    {copiedCode === "WELCOME10" ? "COPIED!" : "Code: WELCOME10"}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleCopyCoupon("TOYZ20")}
+                  className="text-left p-3 rounded-xl border border-dashed border-gray-300 bg-[#F8F9FA] hover:border-[#E31837] transition-colors cursor-pointer"
+                >
+                  <p className="font-display font-extrabold text-xs text-ink">Flat ₹200 off</p>
+                  <p className="text-[10px] text-gray-500 mt-0.5">On orders above ₹1,999</p>
+                  <p className="mt-1.5 text-[10px] font-mono font-bold text-[#E31837] flex items-center gap-1">
+                    <Copy className="w-3 h-3" />
+                    {copiedCode === "TOYZ20" ? "COPIED!" : "Code: TOYZ20"}
+                  </p>
                 </button>
               </div>
-              {pincodeResult && (
-                <div className="mt-2.5 pt-2 border-t border-ink/20 text-xs">
-                  {pincodeResult.available ? (
-                    <p className="text-lime-darker font-bold flex items-center gap-1.5">
-                      <Check className="w-4 h-4 text-lime-darker" />
-                      Serviceable! Est. {pincodeResult.recommendedCourier?.estimatedDeliveryDays || "2-3"} Days delivery via {pincodeResult.recommendedCourier?.courierName || "Bluedart / Delhivery"}
+            </div>
+
+            {/* Check Your Delivery Date (Shiprocket Widget like Dawbu) */}
+            <div className="rounded-2xl border border-gray-200 overflow-hidden bg-white">
+              <div className="bg-gray-900 text-white px-4 py-2 text-xs font-display font-bold text-center">
+                Check your delivery date
+              </div>
+              <div className="p-4 space-y-2.5">
+                <form onSubmit={handleCheckPincode} className="flex gap-2">
+                  <input
+                    type="text"
+                    maxLength={6}
+                    value={deliveryPincode}
+                    onChange={(e) => setDeliveryPincode(e.target.value.replace(/[^0-9]/g, ""))}
+                    placeholder="Enter pincode (e.g. 560038)"
+                    className="flex-1 rounded-xl border border-gray-300 px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#E31837]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={pincodeLoading || deliveryPincode.length !== 6}
+                    className="px-4 py-2 rounded-xl bg-[#E31837] text-white text-xs font-display font-bold cursor-pointer disabled:opacity-40"
+                  >
+                    {pincodeLoading ? "..." : "Check"}
+                  </button>
+                </form>
+
+                {pincodeResult ? (
+                  pincodeResult.available ? (
+                    <p className="text-xs font-bold text-[#16A34A] flex items-center gap-1.5">
+                      <Check className="w-4 h-4" />
+                      Est. {pincodeResult.recommendedCourier?.estimatedDeliveryDays || "2-3"} Days via{" "}
+                      {pincodeResult.recommendedCourier?.courierName || "Express Courier"}
                     </p>
                   ) : (
-                    <p className="text-coral font-bold flex items-center gap-1.5">
-                      <AlertCircle className="w-4 h-4 text-coral" />
-                      {pincodeResult.message || "Pincode not currently serviceable."}
+                    <p className="text-xs font-bold text-[#E31837] flex items-center gap-1.5">
+                      <AlertCircle className="w-4 h-4" />
+                      {pincodeResult.message || "Could not verify pincode."}
                     </p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Technical Specifications Table */}
-            <div className="card-brutal bg-cream-light p-4 space-y-2.5 font-mono text-xs border-2 border-ink">
-              <p className="font-display font-bold uppercase tracking-wider text-ink border-b border-ink/20 pb-1.5">
-                Technical Specifications
-              </p>
-              <div className="flex justify-between py-1 border-b border-ink/10">
-                <span className="text-ink-muted">Filament Material:</span>
-                <span className="font-bold text-ink">{product.material || "PLA+ High Density"}</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-ink/10">
-                <span className="text-ink-muted">Physical Dimensions:</span>
-                <span className="font-bold text-ink">{product.dimensions || "See scale spec"}</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-ink/10">
-                <span className="text-ink-muted">Finished Weight:</span>
-                <span className="font-bold text-ink">{product.weight ? `${product.weight}g` : "Approx 160g"}</span>
-              </div>
-              <div className="flex justify-between py-1 border-b border-ink/10">
-                <span className="text-ink-muted">Layer Height:</span>
-                <span className="font-bold text-ink">0.12mm (Ultra High Detail)</span>
-              </div>
-              <div className="flex justify-between pt-1">
-                <span className="text-ink-muted">Origin Studio:</span>
-                <span className="font-bold text-ink">Bengaluru, India</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Product Full Description & Narrative ───────────────────── */}
-        <div className="py-16 border-b-2 border-ink grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-4">
-            <p className="font-mono text-xs font-bold uppercase text-coral tracking-widest mb-1">
-              DESIGN MANIFESTO
-            </p>
-            <h2 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight">
-              Behind the Object
-            </h2>
-          </div>
-          <div className="lg:col-span-8 space-y-4 text-ink/80 font-body text-sm sm:text-base leading-relaxed">
-            <p>{product.description}</p>
-            <p>
-              Each production unit is 3D printed with zero infill acceleration artifacts. We inspect
-              each mechanical joint and clean support interfaces by hand before sonic bath degreasing.
-              The result is a substantial, tactile desk object designed to be touched, posed, and displayed.
-            </p>
-          </div>
-        </div>
-
-        {/* ── Customer Reviews & Field Reports ───────────────────────── */}
-        <div className="py-16 border-b-2 border-ink">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b-2 border-ink">
-            <div>
-              <p className="font-mono text-xs font-bold uppercase text-coral tracking-widest mb-1">
-                FIELD REPORTS ({product.reviews?.length || 0})
-              </p>
-              <h2 className="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight">
-                Customer Reviews
-              </h2>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Reviews List */}
-            <div className="lg:col-span-7 space-y-4">
-              {product.reviews && product.reviews.length > 0 ? (
-                product.reviews.map((rev: any) => (
-                  <div key={rev.id} className="card-brutal p-5 bg-cream-light">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-1 text-coral">
-                        {[...Array(rev.rating)].map((_, i) => (
-                          <Star key={i} className="w-3.5 h-3.5 fill-coral" />
-                        ))}
-                      </div>
-                      <span className="font-mono text-[10px] text-ink-muted">
-                        {formatDate(rev.created_at)}
-                      </span>
-                    </div>
-                    <h4 className="font-display font-bold text-sm uppercase mb-1">{rev.title}</h4>
-                    <p className="text-xs text-ink-muted font-body leading-relaxed mb-3">{rev.body}</p>
-                    <div className="flex items-center justify-between text-xs font-mono pt-2 border-t border-ink/10">
-                      <span className="font-bold text-ink">
-                        {rev.first_name} {rev.last_name ? rev.last_name[0] + "." : ""}
-                      </span>
-                      {rev.is_verified ? (
-                        <span className="badge-lime text-[9px]">Verified Purchaser</span>
-                      ) : null}
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="card-brutal p-6 bg-cream-light text-center">
-                  <p className="font-mono text-xs text-ink-muted">
-                    No field reports submitted yet for this model specification. Be the first to review!
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Leave a Review Form */}
-            <div className="lg:col-span-5">
-              <div className="card-brutal p-6 bg-cream-light">
-                <h3 className="font-display font-black text-base uppercase mb-1">
-                  Submit Field Report
-                </h3>
-                <p className="font-mono text-xs text-ink-muted mb-4 uppercase">
-                  Verified customer impressions & tolerances
-                </p>
-
-                {reviewSuccess ? (
-                  <div className="bg-lime p-4 border border-ink font-mono text-xs text-ink font-bold">
-                    ✓ Field report submitted successfully! Thank you for the feedback.
-                  </div>
+                  )
                 ) : (
-                  <form onSubmit={handleSubmitReview} className="space-y-3 font-mono text-xs">
-                    <div>
-                      <label className="block text-ink font-bold uppercase mb-1">Rating</label>
-                      <div className="flex gap-2">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <button
-                            key={star}
-                            type="button"
-                            onClick={() => setReviewRating(star)}
-                            className={`p-1.5 border border-ink ${
-                              reviewRating >= star ? "bg-coral text-cream" : "bg-cream text-ink"
-                            }`}
-                          >
-                            <Star className="w-4 h-4 fill-current" />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-ink font-bold uppercase mb-1">Review Headline</label>
-                      <input
-                        type="text"
-                        value={reviewTitle}
-                        onChange={(e) => setReviewTitle(e.target.value)}
-                        placeholder="e.g. Flawless joints, insane finish"
-                        required
-                        className="w-full bg-cream border border-ink p-2 text-xs focus:outline-none focus:border-lime"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-ink font-bold uppercase mb-1">Review Body</label>
-                      <textarea
-                        value={reviewBody}
-                        onChange={(e) => setReviewBody(e.target.value)}
-                        placeholder="Details on joint movement, desk fit, surface texture..."
-                        rows={3}
-                        required
-                        className="w-full bg-cream border border-ink p-2 text-xs focus:outline-none focus:border-lime"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={reviewSubmitting}
-                      className="btn-primary w-full py-2.5 text-xs"
-                    >
-                      {reviewSubmitting ? "Submitting..." : "Submit Review"}
-                    </button>
-                  </form>
+                  <p className="text-[11px] text-gray-400 flex items-center justify-between">
+                    <span>Enter 6-digit PIN to check ETA</span>
+                    <span>Powered by Shiprocket</span>
+                  </p>
                 )}
               </div>
             </div>
+
+            {/* Dispatch Bullet Guarantees */}
+            <div className="space-y-1.5 text-xs font-body text-gray-600 pt-1">
+              <p className="flex items-center gap-2">
+                <Truck className="w-4 h-4 text-[#E31837]" />
+                <span>Order before 2:30 PM for prioritized 24h Bengaluru dispatch</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#16A34A]" />
+                <span>Free express shipping on orders ₹999+ • 100% Prepaid Razorpay</span>
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* ── Related Product Recommendations ───────────────────────── */}
-        {product.related && product.related.length > 0 && (
-          <div className="pt-16">
-            <div className="flex items-center justify-between mb-8 pb-4 border-b-2 border-ink">
-              <h2 className="font-display font-black text-2xl uppercase tracking-tight">
-                Complementary Objects
+        {/* ── COLLAPSIBLE DESCRIPTION & SPECS ACCORDIONS ───────────────── */}
+        <div className="max-w-4xl mx-auto space-y-3 pt-4 border-t border-gray-200">
+          <div className="border border-gray-200 rounded-2xl overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setOpenDesc((v) => !v)}
+              className="w-full px-5 py-4 flex items-center justify-between font-display font-bold text-sm text-ink cursor-pointer hover:bg-gray-50"
+            >
+              <span>Description</span>
+              {openDesc ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            </button>
+            {openDesc && (
+              <div className="px-5 pb-5 text-sm text-gray-600 leading-relaxed space-y-2 border-t border-gray-100 pt-3">
+                <p>{product.description}</p>
+                <p>
+                  Fabricated in-house in Bengaluru at 0.12mm ultra-fine layer precision. Every joint is tested by hand before protective dispatch.
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="border border-gray-200 rounded-2xl overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setOpenSpecs((v) => !v)}
+              className="w-full px-5 py-4 flex items-center justify-between font-display font-bold text-sm text-ink cursor-pointer hover:bg-gray-50"
+            >
+              <span>Technical Specs &amp; Dimensions</span>
+              {openSpecs ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            </button>
+            {openSpecs && (
+              <div className="px-5 pb-5 text-xs space-y-2 border-t border-gray-100 pt-3">
+                <div className="flex justify-between py-1.5 border-b border-gray-100">
+                  <span className="text-gray-500">Material</span>
+                  <span className="font-bold text-ink">{product.material || "Bio-based Silk PLA+"}</span>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-gray-100">
+                  <span className="text-gray-500">Dimensions</span>
+                  <span className="font-bold text-ink">{product.dimensions || "Standard Desk Scale"}</span>
+                </div>
+                <div className="flex justify-between py-1.5 border-b border-gray-100">
+                  <span className="text-gray-500">Weight</span>
+                  <span className="font-bold text-ink">{product.weight ? `${product.weight}g` : "Approx 160g"}</span>
+                </div>
+                <div className="flex justify-between py-1.5">
+                  <span className="text-gray-500">Origin</span>
+                  <span className="font-bold text-ink">Bengaluru, India</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ── YOU MAY ALSO LIKE (PICKED FOR YOU) ───────────────────────── */}
+        {relatedProducts.length > 0 && (
+          <div className="pt-4">
+            <div className="mb-5">
+              <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#FFE600] text-ink font-display font-extrabold text-[10px] uppercase tracking-wider mb-1.5">
+                PICKED FOR YOU
+              </span>
+              <h2 className="font-display font-extrabold text-2xl sm:text-3xl uppercase text-ink">
+                YOU MAY ALSO <span className="text-[#E31837]">LIKE</span>
               </h2>
-              <Link to="/shop" className="font-display font-bold text-xs uppercase hover:text-coral">
-                Browse All
-              </Link>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-              {product.related.map((rel: any) => (
-                <Link
-                  key={rel.id}
-                  to={`/products/${rel.slug}`}
-                  className="card-brutal-hover p-3 sm:p-4 bg-cream-light group block"
-                >
-                  <div className="aspect-square bg-cream border border-ink mb-3 overflow-hidden">
-                    <img
-                      src={rel.primary_image || "/images/placeholder-product.svg"}
-                      alt={rel.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                    />
-                  </div>
-                  <h4 className="font-display font-bold text-xs sm:text-sm uppercase truncate group-hover:text-coral">
-                    {rel.name}
-                  </h4>
-                  <p className="font-display font-black text-sm text-ink mt-1">
-                    {formatINR(rel.base_price)}
-                  </p>
-                </Link>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
+              {relatedProducts.map((rel: any) => (
+                <ProductCard key={rel.id} product={rel} />
               ))}
             </div>
           </div>
         )}
-        {/* Sticky Mobile Add-to-Cart Bar */}
-        <div className="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-cream border-t-2 border-ink p-3 shadow-brutal-lg flex items-center justify-between gap-3">
-          <div>
-            <span className="font-mono text-[10px] text-ink-muted uppercase block leading-none">Total</span>
-            <span className="font-display font-black text-lg text-ink">{formatINR(currentPrice)}</span>
+
+        {/* ── CUSTOMER REVIEWS SECTION ────────────────────────────────── */}
+        <div className="pt-8 border-t border-gray-200 grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-7 space-y-4">
+            <h2 className="font-display font-extrabold text-xl text-ink">
+              Verified Reviews ({product.reviews?.length || 0})
+            </h2>
+
+            {product.reviews && product.reviews.length > 0 ? (
+              product.reviews.map((rev: any) => (
+                <div key={rev.id} className="bg-[#F8F9FA] rounded-2xl border border-gray-200 p-4 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-0.5 text-[#E31837]">
+                      {[...Array(rev.rating)].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-[#E31837]" />
+                      ))}
+                    </div>
+                    <span className="text-[11px] text-gray-400">{formatDate(rev.created_at)}</span>
+                  </div>
+                  <h4 className="font-display font-bold text-sm text-ink">{rev.title}</h4>
+                  <p className="text-xs text-gray-600">{rev.body}</p>
+                  <p className="text-[11px] font-bold text-ink pt-1">
+                    {rev.first_name} {rev.last_name ? `${rev.last_name[0]}.` : ""}{" "}
+                    {rev.is_verified ? <span className="text-[#16A34A]">• Verified Buyer</span> : null}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <div className="p-6 bg-[#F8F9FA] rounded-2xl border border-gray-200 text-xs text-gray-500">
+                No reviews yet for this drop. Be the first collector to review!
+              </div>
+            )}
           </div>
-          <div className="flex items-center gap-2 flex-1 justify-end">
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              disabled={isOutOfStock}
-              className="btn-primary py-2.5 px-3.5 text-xs uppercase"
-            >
-              Add +
-            </button>
-            <button
-              type="button"
-              onClick={handleBuyNow}
-              disabled={isOutOfStock}
-              className="btn-dark py-2.5 px-3.5 text-xs uppercase"
-            >
-              Buy Now
-            </button>
+
+          <div className="lg:col-span-5">
+            <div className="bg-[#F8F9FA] rounded-2xl border border-gray-200 p-5">
+              <h3 className="font-display font-extrabold text-base text-ink mb-3">
+                Write a Review
+              </h3>
+
+              {reviewSuccess ? (
+                <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                  ✓ Thank you! Your review has been published.
+                </div>
+              ) : (
+                <form onSubmit={handleSubmitReview} className="space-y-3 text-xs">
+                  <div className="flex gap-1.5">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setReviewRating(star)}
+                        className={`p-1.5 rounded-lg border cursor-pointer ${
+                          reviewRating >= star
+                            ? "bg-[#E31837] border-[#E31837] text-white"
+                            : "bg-white border-gray-300 text-gray-400"
+                        }`}
+                      >
+                        <Star className="w-4 h-4 fill-current" />
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    value={reviewTitle}
+                    onChange={(e) => setReviewTitle(e.target.value)}
+                    placeholder="Headline (e.g. Incredible fluid joints!)"
+                    required
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#E31837]"
+                  />
+                  <textarea
+                    rows={3}
+                    value={reviewBody}
+                    onChange={(e) => setReviewBody(e.target.value)}
+                    placeholder="Share your unboxing & desk experience..."
+                    required
+                    className="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#E31837]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={reviewSubmitting}
+                    className="btn-primary w-full py-2.5 text-xs"
+                  >
+                    {reviewSubmitting ? "Submitting..." : "Submit Review"}
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       </div>

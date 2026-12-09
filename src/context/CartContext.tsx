@@ -38,9 +38,10 @@ interface CartContextType {
   openCart: () => void;
   closeCart: () => void;
   toggleCart: () => void;
-  addToCart: (data: { productId: string; variantId?: string; quantity?: number }) => Promise<void>;
+  addToCart: (data: { productId: string; variantId?: string; quantity?: number }, options?: { openDrawer?: boolean }) => Promise<void>;
   updateQuantity: (itemId: string, quantity: number) => Promise<void>;
   removeItem: (itemId: string) => Promise<void>;
+  clearCart: () => Promise<void>;
   refreshCart: (coupon?: string) => Promise<void>;
 }
 
@@ -70,10 +71,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const closeCart = () => setIsOpen(false);
   const toggleCart = () => setIsOpen((prev) => !prev);
 
-  const addToCart = async (data: { productId: string; variantId?: string; quantity?: number }) => {
+  const addToCart = async (
+    data: { productId: string; variantId?: string; quantity?: number },
+    options?: { openDrawer?: boolean }
+  ) => {
     const res = await api.addToCart(data);
     setCart(res.cart);
-    setIsOpen(true);
+    if (options?.openDrawer) {
+      setIsOpen(true);
+    }
   };
 
   const updateQuantity = async (itemId: string, quantity: number) => {
@@ -84,6 +90,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const removeItem = async (itemId: string) => {
     const res = await api.removeCartItem(itemId);
     setCart(res.cart);
+  };
+
+  const clearCart = async () => {
+    if (!cart?.items?.length) return;
+    for (const item of cart.items) {
+      await api.removeCartItem(item.id);
+    }
+    await refreshCart();
   };
 
   return (
@@ -98,6 +112,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         addToCart,
         updateQuantity,
         removeItem,
+        clearCart,
         refreshCart,
       }}
     >

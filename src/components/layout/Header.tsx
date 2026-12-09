@@ -7,46 +7,100 @@ import { formatINR } from "../../lib/utils";
 import {
   ShoppingBag,
   User,
-  Search,
   Menu,
   X,
-  Shield,
+  Search,
   LogOut,
-  ChevronRight,
   Package,
-  Heart,
   MapPin,
+  Heart,
+  Shield,
+  ArrowRight,
+  ChevronRight,
   Sparkles,
+  Boxes,
+  Gift,
+  Compass,
+  Cpu,
+  Home as HomeIcon,
 } from "lucide-react";
 
+const CATEGORY_STRIP = [
+  {
+    label: "All Drops",
+    to: "/shop",
+    badgeBg: "bg-red-50 text-[#E31837]",
+    icon: Sparkles,
+  },
+  {
+    label: "3D Collectibles",
+    to: "/shop?category=collectibles",
+    badgeBg: "bg-amber-50 text-amber-600",
+    icon: Compass,
+  },
+  {
+    label: "Desk Gear",
+    to: "/shop?category=desk-objects",
+    badgeBg: "bg-blue-50 text-blue-600",
+    icon: Cpu,
+  },
+  {
+    label: "Home Decor",
+    to: "/shop?category=home-stuff",
+    badgeBg: "bg-emerald-50 text-emerald-700",
+    icon: HomeIcon,
+  },
+  {
+    label: "Best Sellers",
+    to: "/shop?sort=featured",
+    badgeBg: "bg-yellow-50 text-yellow-700",
+    icon: Package,
+  },
+  {
+    label: "Under ₹799",
+    to: "/shop?sort=price-asc",
+    badgeBg: "bg-purple-50 text-purple-600",
+    icon: Boxes,
+  },
+  {
+    label: "Win Free Drop",
+    to: "/survey",
+    badgeBg: "bg-pink-50 text-[#E31837]",
+    icon: Gift,
+  },
+];
+
 export function Header() {
-  const { user, isAdmin, logout } = useAuth();
+  const { user, logout, isAdmin } = useAuth();
   const { cart, openCart } = useCart();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
 
-  // Global hotkey: Cmd+K / Ctrl+K to open search anywhere
+  // Keyboard shortcut Cmd+K / Ctrl+K for Search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setSearchOpen((prev) => !prev);
+        setSearchOpen(true);
+      }
+      if (e.key === "Escape" && searchOpen) {
+        setSearchOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [searchOpen]);
 
-  // Automatically dismiss mobile drawer and search popup on ANY page transition or query change
+  // Auto-close mobile drawer on route change
   useEffect(() => {
     setMobileMenuOpen(false);
     setSearchOpen(false);
-    setSearchQuery("");
     setSuggestions([]);
   }, [location.pathname, location.search]);
 
@@ -83,7 +137,6 @@ export function Header() {
 
   const cartCount = cart?.itemCount || 0;
 
-  // Gracefully normalize user display name so "THE" from thetoyzdept is never shown raw
   const accountDisplayName =
     user?.firstName &&
     user.firstName.trim().toLowerCase() !== "the" &&
@@ -91,7 +144,6 @@ export function Header() {
       ? user.firstName
       : "Account";
 
-  // Active navigation helper
   const isCurrent = (path: string, exactSearch = "") => {
     if (exactSearch) {
       return location.pathname === path && location.search.includes(exactSearch);
@@ -101,209 +153,215 @@ export function Header() {
 
   return (
     <>
-      {/* ── Top Announcement Ticker ──────────────────────────────────── */}
-      <div className="bg-ink text-cream py-1.5 sm:py-2 border-b-2 border-ink overflow-hidden whitespace-nowrap select-none flex font-mono text-[11px] sm:text-xs uppercase tracking-widest">
-        <div className="inline-flex gap-8 sm:gap-12 animate-marquee">
-          <span className="text-lime font-bold">⚡ FREE EXPRESS SHIPPING ABOVE ₹999</span>
-          <Link to="/survey" className="text-lime underline font-bold hover:text-cream">
-            🎁 WIN A FREE DROP // TAKE 2-MIN SURVEY →
+      {/* ── Top Announcement Marquee (Dawbu Crimson Red) ─────────────── */}
+      <div className="bg-[#E31837] text-white py-1.5 sm:py-2 overflow-hidden whitespace-nowrap select-none flex font-display font-bold text-[11px] sm:text-xs tracking-wide">
+        <div className="inline-flex gap-8 sm:gap-14 animate-marquee">
+          <span>Free Shipping on Orders Above ₹999</span>
+          <span>100% Prepaid Precision Studio // Dispatched in 24-48H</span>
+          <Link to="/survey" className="underline text-[#FFE600] hover:text-white font-extrabold">
+            🎁 Win a Free 3D Printed Drop — Take 2-Min Survey!
           </Link>
-          <span>✦ DISPATCHED FROM BENGALURU IN 24-48H</span>
-          <span>✦ 100% ADHD APPROVED TACTILE FIDGETS</span>
-          <span>✦ 0.12MM LAYER PRECISION</span>
-          <span>✦ 100% PREPAID STUDIO // ZERO COD</span>
+          <span>Use Code WELCOME10 for 10% OFF Above ₹999</span>
+          <span>Use Code TOYZ20 for ₹200 OFF Above ₹1,999</span>
         </div>
-        <div className="inline-flex gap-8 sm:gap-12 animate-marquee" aria-hidden="true">
-          <span className="text-lime font-bold">⚡ FREE EXPRESS SHIPPING ABOVE ₹999</span>
-          <span className="text-lime underline font-bold">
-            🎁 WIN A FREE DROP // TAKE 2-MIN SURVEY →
+        <div className="inline-flex gap-8 sm:gap-14 animate-marquee" aria-hidden="true">
+          <span>Free Shipping on Orders Above ₹999</span>
+          <span>100% Prepaid Precision Studio // Dispatched in 24-48H</span>
+          <span className="underline text-[#FFE600] font-extrabold">
+            🎁 Win a Free 3D Printed Drop — Take 2-Min Survey!
           </span>
-          <span>✦ DISPATCHED FROM BENGALURU IN 24-48H</span>
-          <span>✦ 100% ADHD APPROVED TACTILE FIDGETS</span>
-          <span>✦ 0.12MM LAYER PRECISION</span>
-          <span>✦ 100% PREPAID STUDIO // ZERO COD</span>
+          <span>Use Code WELCOME10 for 10% OFF Above ₹999</span>
+          <span>Use Code TOYZ20 for ₹200 OFF Above ₹1,999</span>
         </div>
       </div>
 
-      {/* ── Main Navigation Header (Clean, Premium, Architectural) ───── */}
-      <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b-2 border-ink shadow-sm transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-20 gap-4">
-            
-            {/* Left: Mobile menu toggle + Brand Wordmark */}
-            <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
+      {/* ── Main Navigation Header ───────────────────────────────────── */}
+      <header className="sticky top-0 z-40 bg-white/98 backdrop-blur-md border-b border-gray-200 transition-all">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-14 sm:h-16 gap-3">
+            {/* Left: Mobile Trigger + Brand Icon & Name */}
+            <div className="flex items-center gap-2.5 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="lg:hidden p-2 text-ink hover:bg-cream-dark border-2 border-ink shadow-brutal-xs cursor-pointer transition-colors"
+                className="lg:hidden p-2 rounded-lg text-ink hover:bg-gray-100 cursor-pointer transition-colors"
                 aria-label="Open navigation menu"
               >
                 <Menu className="w-5 h-5" />
               </button>
 
-              {/* Brand Wordmark (Guaranteed Never-Wrap Architecture) */}
               <Link
                 to="/"
-                className="group flex items-center gap-2.5 sm:gap-3 flex-shrink-0 whitespace-nowrap"
+                className="group flex items-center gap-2.5 flex-shrink-0 whitespace-nowrap"
                 aria-label="THE TOYZ DEPT. Home"
               >
-                <div className="w-8 h-8 sm:w-9 sm:h-9 bg-ink border-2 border-ink flex items-center justify-center text-lime font-display font-black text-base sm:text-lg shadow-brutal-xs group-hover:bg-lime group-hover:text-ink group-hover:-rotate-3 transition-all duration-150 flex-shrink-0">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#E31837] flex items-center justify-center text-white font-display font-extrabold text-base sm:text-lg shadow-sm group-hover:scale-105 transition-transform flex-shrink-0">
                   T
                 </div>
                 <div className="flex flex-col leading-none">
-                  <span className="font-display font-black text-lg sm:text-2xl tracking-tighter uppercase leading-none whitespace-nowrap group-hover:text-coral transition-colors">
-                    THE TOYZ DEPT<span className="text-coral">.</span>
+                  <span className="font-display font-extrabold text-base sm:text-xl tracking-tight text-ink whitespace-nowrap">
+                    THE TOYZ DEPT<span className="text-[#E31837]">.</span>
                   </span>
-                  <span className="font-mono text-[8px] sm:text-[9px] tracking-widest text-ink-muted uppercase font-bold mt-1 leading-none whitespace-nowrap">
-                    BENGALURU // EST. 2026
+                  <span className="font-mono text-[9px] tracking-widest text-gray-400 uppercase font-bold hidden sm:block">
+                    BENGALURU // 3D DROPS
                   </span>
                 </div>
               </Link>
             </div>
 
-            {/* Center: Desktop Navigation (Refined, Non-Crowded, High-End) */}
-            <nav className="hidden lg:flex items-center gap-5 xl:gap-8 font-display font-bold text-xs uppercase tracking-wider whitespace-nowrap">
+            {/* Center: Clean Horizontal Nav Links */}
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-6 font-display font-semibold text-[13px] text-gray-700 whitespace-nowrap">
               <Link
-                to="/shop"
-                className={`py-1.5 transition-colors border-b-2 ${
-                  isCurrent("/shop")
-                    ? "text-coral border-coral font-black"
-                    : "text-ink border-transparent hover:text-coral hover:border-ink/30"
+                to="/"
+                className={`py-1.5 transition-colors ${
+                  isCurrent("/") ? "text-[#E31837] font-bold" : "hover:text-[#E31837]"
                 }`}
               >
-                Store Drops
+                Home
               </Link>
-
+              <Link
+                to="/shop"
+                className={`py-1.5 transition-colors ${
+                  isCurrent("/shop") ? "text-[#E31837] font-bold" : "hover:text-[#E31837]"
+                }`}
+              >
+                New Arrivals
+              </Link>
               <Link
                 to="/shop?category=collectibles"
-                className={`py-1.5 transition-colors border-b-2 ${
+                className={`py-1.5 transition-colors ${
                   isCurrent("/shop", "category=collectibles")
-                    ? "text-coral border-coral font-black"
-                    : "text-ink border-transparent hover:text-coral hover:border-ink/30"
+                    ? "text-[#E31837] font-bold"
+                    : "hover:text-[#E31837]"
                 }`}
               >
                 Collectibles
               </Link>
-
               <Link
                 to="/shop?category=desk-objects"
-                className={`py-1.5 transition-colors border-b-2 ${
+                className={`py-1.5 transition-colors ${
                   isCurrent("/shop", "category=desk-objects")
-                    ? "text-coral border-coral font-black"
-                    : "text-ink border-transparent hover:text-coral hover:border-ink/30"
+                    ? "text-[#E31837] font-bold"
+                    : "hover:text-[#E31837]"
                 }`}
               >
                 Desk Gear
               </Link>
-
               <Link
-                to="/about"
-                className={`py-1.5 transition-colors border-b-2 ${
-                  isCurrent("/about")
-                    ? "text-coral border-coral font-black"
-                    : "text-ink border-transparent hover:text-coral hover:border-ink/30"
+                to="/shop?category=home-stuff"
+                className={`py-1.5 transition-colors ${
+                  isCurrent("/shop", "category=home-stuff")
+                    ? "text-[#E31837] font-bold"
+                    : "hover:text-[#E31837]"
                 }`}
               >
-                Studio
+                Home Decor
               </Link>
-
+              <Link
+                to="/survey"
+                className="px-2.5 py-1 rounded-md bg-[#FFE600] text-ink font-display font-extrabold text-xs hover:brightness-95 transition-all"
+              >
+                WIN FREE DROP!
+              </Link>
               <Link
                 to="/track-order"
-                className={`py-1.5 transition-colors border-b-2 ${
-                  isCurrent("/track-order")
-                    ? "text-coral border-coral font-black"
-                    : "text-ink-muted border-transparent hover:text-ink hover:border-ink/30"
+                className={`py-1.5 transition-colors ${
+                  isCurrent("/track-order") ? "text-[#E31837] font-bold" : "hover:text-[#E31837]"
                 }`}
               >
                 Track Order
               </Link>
-
               <Link
-                to="/survey"
-                className={`py-1.5 flex items-center gap-1.5 transition-colors border-b-2 ${
-                  isCurrent("/survey")
-                    ? "text-coral border-coral font-black"
-                    : "text-ink border-transparent hover:text-coral"
+                to="/contact"
+                className={`py-1.5 transition-colors ${
+                  isCurrent("/contact") ? "text-[#E31837] font-bold" : "hover:text-[#E31837]"
                 }`}
               >
-                <span>Win Free Drop</span>
-                <span className="text-coral animate-bounce">🎁</span>
+                Bulk Inquiry
               </Link>
             </nav>
 
-            {/* Right: Action Utilities Toolbar */}
-            <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-              
-              {/* Quick Search Button */}
+            {/* Right Action Icons (Search, Wishlist, Account, Bag) */}
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="flex items-center gap-2 p-2 sm:px-2.5 sm:py-1.5 bg-cream hover:bg-cream-dark border-2 border-ink shadow-brutal-xs transition-all cursor-pointer"
-                aria-label="Search catalogue"
-                title="Search studio catalog (⌘K)"
+                className="p-2 rounded-full hover:bg-gray-100 text-ink transition-colors cursor-pointer"
+                aria-label="Search drops"
+                title="Search catalog (⌘K)"
               >
-                <Search className="w-4 h-4 text-ink" />
-                <span className="hidden xl:inline font-mono text-[11px] text-ink-muted uppercase font-bold">
-                  Search...
-                </span>
-                <kbd className="hidden xl:inline font-mono text-[9px] bg-cream-dark px-1 py-0.5 border border-ink/20 text-ink-muted font-bold">
-                  ⌘K
-                </kbd>
+                <Search className="w-5 h-5" />
               </button>
 
-              {/* Admin Portal Shortcut (If Logged in as Admin) */}
               {isAdmin && (
                 <Link
                   to="/admin"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-ink text-lime border-2 border-ink text-xs font-mono font-bold tracking-wider uppercase shadow-brutal-xs hover:bg-lime hover:text-ink transition-all"
-                  title="Administrative Operations Portal"
+                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-900 text-[#FFE600] text-xs font-display font-bold uppercase hover:bg-black transition-colors"
                 >
                   <Shield className="w-3.5 h-3.5" />
                   <span>Admin</span>
                 </Link>
               )}
 
-              {/* Account Trigger & Dropdown */}
+              <Link
+                to={user ? "/account?tab=wishlist" : "/login"}
+                className="hidden sm:flex p-2 rounded-full hover:bg-gray-100 text-ink transition-colors"
+                aria-label="Wishlist"
+                title="Wishlist"
+              >
+                <Heart className="w-5 h-5" />
+              </Link>
+
               {user ? (
                 <div className="relative group">
                   <Link
                     to="/account"
-                    className="flex items-center gap-2 px-2.5 py-1.5 bg-cream hover:bg-cream-dark border-2 border-ink shadow-brutal-xs text-ink transition-all cursor-pointer"
+                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full hover:bg-gray-100 text-ink transition-colors"
                     aria-label="Customer Account"
                   >
-                    <User className="w-4 h-4 text-ink" />
-                    <span className="hidden md:inline font-mono text-xs font-bold uppercase truncate max-w-[85px]">
+                    <User className="w-5 h-5" />
+                    <span className="hidden md:inline font-display font-semibold text-xs truncate max-w-[80px]">
                       {accountDisplayName}
                     </span>
-                    <span className="w-2 h-2 rounded-full bg-lime border border-ink" title="Active session" />
                   </Link>
 
-                  {/* Dropdown Menu */}
-                  <div className="absolute right-0 top-full mt-1.5 w-52 bg-cream border-2 border-ink shadow-brutal-lg hidden group-hover:block z-50 animate-in fade-in zoom-in-95 duration-100">
-                    <div className="p-3 border-b-2 border-ink bg-cream-light">
-                      <p className="font-display font-bold text-xs uppercase truncate text-ink">
+                  <div className="absolute right-0 top-full mt-1 w-52 bg-white rounded-2xl border border-gray-200 shadow-brutal-lg hidden group-hover:block z-50 overflow-hidden">
+                    <div className="p-3 bg-gray-50 border-b border-gray-100">
+                      <p className="font-display font-bold text-xs truncate text-ink">
                         {user.firstName} {user.lastName || ""}
                       </p>
-                      <p className="font-mono text-[10px] text-ink-muted truncate">{user.email}</p>
+                      <p className="font-mono text-[10px] text-gray-500 truncate">{user.email}</p>
                     </div>
-                    <div className="py-1 font-display text-xs font-bold uppercase tracking-wider divide-y divide-ink/10">
-                      <Link to="/account?tab=orders" className="flex items-center gap-2 px-4 py-2 hover:bg-lime transition-colors">
-                        <Package className="w-3.5 h-3.5 text-ink-muted" /> Orders & Invoices
+                    <div className="py-1 font-display text-xs font-semibold divide-y divide-gray-100">
+                      <Link
+                        to="/account?tab=orders"
+                        className="flex items-center gap-2 px-4 py-2.5 hover:bg-gray-50"
+                      >
+                        <Package className="w-3.5 h-3.5 text-gray-500" /> Orders & Invoices
                       </Link>
-                      <Link to="/account?tab=wishlist" className="flex items-center gap-2 px-4 py-2 hover:bg-lime transition-colors">
-                        <Heart className="w-3.5 h-3.5 text-coral" /> Saved Wishlist
+                      <Link
+                        to="/account?tab=wishlist"
+                        className="flex items-center gap-2 px-4 py-2.5 hover:bg-gray-50"
+                      >
+                        <Heart className="w-3.5 h-3.5 text-[#E31837]" /> Wishlist
                       </Link>
-                      <Link to="/account?tab=addresses" className="flex items-center gap-2 px-4 py-2 hover:bg-lime transition-colors">
-                        <MapPin className="w-3.5 h-3.5 text-ink-muted" /> Saved Addresses
+                      <Link
+                        to="/account?tab=addresses"
+                        className="flex items-center gap-2 px-4 py-2.5 hover:bg-gray-50"
+                      >
+                        <MapPin className="w-3.5 h-3.5 text-gray-500" /> Addresses
                       </Link>
                       {isAdmin && (
-                        <Link to="/admin" className="flex items-center gap-2 px-4 py-2 bg-ink text-lime hover:bg-lime hover:text-ink transition-colors">
-                          <Shield className="w-3.5 h-3.5" /> Admin Portal
+                        <Link
+                          to="/admin"
+                          className="flex items-center gap-2 px-4 py-2.5 bg-gray-900 text-[#FFE600] font-bold"
+                        >
+                          <Shield className="w-3.5 h-3.5" /> Admin Console
                         </Link>
                       )}
                       <button
                         onClick={() => logout()}
-                        className="w-full text-left px-4 py-2 text-coral hover:bg-coral hover:text-cream transition-colors flex items-center justify-between cursor-pointer"
+                        className="w-full text-left px-4 py-2.5 text-[#E31837] hover:bg-red-50 flex items-center justify-between cursor-pointer"
                       >
                         <span>Sign Out</span>
                         <LogOut className="w-3.5 h-3.5" />
@@ -314,31 +372,50 @@ export function Header() {
               ) : (
                 <Link
                   to="/login"
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-cream hover:bg-lime border-2 border-ink shadow-brutal-xs text-ink font-mono text-xs font-bold uppercase transition-all"
+                  className="p-2 rounded-full hover:bg-gray-100 text-ink transition-colors flex items-center gap-1"
                   aria-label="Sign In"
+                  title="Sign In"
                 >
-                  <User className="w-4 h-4 text-ink" />
-                  <span className="hidden sm:inline">Sign In</span>
+                  <User className="w-5 h-5" />
                 </Link>
               )}
 
-              {/* Cart Drawer Trigger Button */}
               <button
                 type="button"
                 onClick={openCart}
-                className="flex items-center gap-2 px-3 py-1.5 bg-ink text-cream hover:bg-lime hover:text-ink border-2 border-ink shadow-brutal-xs hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer"
+                className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-[#E31837] hover:text-white text-ink transition-colors cursor-pointer"
                 aria-label={`Shopping bag with ${cartCount} items`}
               >
-                <ShoppingBag className="w-4 h-4" />
-                <span className="font-mono text-xs font-black uppercase hidden sm:inline">BAG</span>
-                <span
-                  className={`font-mono text-[10px] font-black px-1.5 py-0.2 border border-ink ${
-                    cartCount > 0 ? "bg-coral text-cream animate-pulse" : "bg-lime text-ink"
-                  }`}
-                >
-                  {cartCount}
-                </span>
+                <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span className="font-display font-bold text-xs">{cartCount}</span>
               </button>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Category Icon Bar Strip (Just like Dawbu) ──────────────── */}
+        <div className="border-t border-gray-100 bg-white">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-start sm:justify-center gap-5 sm:gap-8 overflow-x-auto no-scrollbar py-2.5">
+              {CATEGORY_STRIP.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    className="flex flex-col items-center gap-1 flex-shrink-0 group cursor-pointer"
+                  >
+                    <div
+                      className={`w-10 h-10 rounded-xl ${item.badgeBg} flex items-center justify-center border border-gray-200/70 group-hover:scale-105 group-hover:border-[#E31837]/40 transition-all shadow-xs`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="font-display font-semibold text-[11px] text-gray-700 group-hover:text-[#E31837] whitespace-nowrap">
+                      {item.label}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -346,323 +423,208 @@ export function Header() {
 
       {/* ── Search Modal Overlay ─────────────────────────────────────── */}
       {searchOpen && (
-        <div className="fixed inset-0 z-50 bg-ink/75 backdrop-blur-sm flex items-start justify-center pt-16 px-4">
-          <div className="bg-cream border-2 border-ink shadow-brutal-xl w-full max-w-2xl p-6 relative animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center pt-16 px-4">
+          <div className="bg-white rounded-2xl border border-gray-200 shadow-brutal-xl w-full max-w-2xl p-6 relative animate-scale-in">
             <button
               onClick={() => setSearchOpen(false)}
-              className="absolute top-4 right-4 p-1 hover:bg-cream-dark border border-transparent hover:border-ink transition-all"
+              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
               aria-label="Close search modal"
             >
-              <X className="w-6 h-6" />
+              <X className="w-5 h-5" />
             </button>
-            <h3 className="font-display font-black text-xl uppercase mb-1">
-              Search Catalogue
+            <h3 className="font-display font-extrabold text-xl mb-1 text-ink">
+              Search 3D Drops
             </h3>
-            <div className="flex items-center justify-between mb-4">
-              <p className="font-mono text-xs text-ink-muted uppercase">
-                Collectibles // Desk Tools // Architectural Home Objects
-              </p>
-              <span className="hidden sm:inline-block font-mono text-[10px] text-ink-muted bg-cream-dark px-2 py-0.5 border border-ink/20">
-                ESC to close • ⌘K
-              </span>
-            </div>
+            <p className="font-body text-xs text-gray-500 mb-4">
+              Search dragons, gear cubes, desk planters, fidgets & gifts...
+            </p>
             <form onSubmit={handleSearch} className="flex gap-2">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search dragon, planter, gear cube, flexi rex..."
-                className="flex-1 bg-cream-light border-2 border-ink px-4 py-3 font-body text-base font-medium focus:outline-none focus:ring-2 focus:ring-lime"
-                aria-label="Search drops catalog"
-                autoFocus
-              />
-              <button type="submit" className="btn-primary">
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Try 'dragon', 'gear cube', 'planter'..."
+                  className="input-brutal pl-10"
+                />
+                <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
+              </div>
+              <button type="submit" className="btn-primary py-3 px-6">
                 Search
               </button>
             </form>
 
-            {/* Live DSA Fuzzy Search Suggestions */}
-            {searchQuery.trim().length >= 2 && (
-              <div className="mt-3 border-2 border-ink bg-cream-light divide-y divide-ink/15 max-h-72 overflow-y-auto shadow-brutal-sm">
+            {(suggestions.length > 0 || suggestionsLoading) && (
+              <div className="mt-4 border border-gray-200 rounded-xl bg-gray-50 divide-y divide-gray-200 max-h-64 overflow-y-auto">
                 {suggestionsLoading ? (
-                  <div className="p-3 text-center font-mono text-xs text-ink-muted uppercase">
-                    Scouring studio inventory...
-                  </div>
-                ) : suggestions.length === 0 ? (
-                  <div className="p-4 text-center">
-                    <p className="font-mono text-xs text-ink-muted">
-                      No exact drop found for "{searchQuery}". Hit Search to explore the full archive.
-                    </p>
+                  <div className="p-4 text-center font-body text-xs text-gray-500">
+                    Searching catalog...
                   </div>
                 ) : (
-                  <div>
-                    <div className="bg-lime/30 px-3 py-1 text-[10px] font-mono font-bold uppercase text-ink flex items-center justify-between">
-                      <span className="flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-coral" />
-                        <span>Instant Drops Found ({suggestions.length})</span>
-                      </span>
-                      <span>Typo-Tolerant Engine</span>
-                    </div>
-                    {suggestions.map((item) => (
-                      <Link
-                        key={item.id}
-                        to={`/products/${item.slug}`}
-                        onClick={() => setSearchOpen(false)}
-                        className="p-2.5 flex items-center justify-between hover:bg-cream transition-colors group"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-cream border border-ink flex-shrink-0 overflow-hidden">
-                            <img
-                              src={item.primaryImage || "/images/placeholder-product.svg"}
-                              alt={item.name}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
-                          <div>
-                            <p className="font-display font-bold text-xs uppercase text-ink group-hover:text-coral transition-colors">
-                              {item.name}
-                            </p>
-                            <span className="font-mono text-[10px] text-ink-muted uppercase">
-                              {item.categoryName || "Drop"}
-                            </span>
-                          </div>
+                  suggestions.map((item) => (
+                    <Link
+                      key={item.id}
+                      to={`/products/${item.slug}`}
+                      onClick={() => setSearchOpen(false)}
+                      className="flex items-center justify-between p-3 hover:bg-white transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={item.primaryImage}
+                          alt={item.name}
+                          className="w-10 h-10 rounded-lg object-cover border border-gray-200"
+                        />
+                        <div>
+                          <p className="font-display font-bold text-xs text-ink">{item.name}</p>
+                          <p className="font-body text-[11px] text-gray-500">{item.categoryName}</p>
                         </div>
-
-                        <div className="text-right">
-                          <p className="font-display font-black text-xs text-ink">
-                            {formatINR(item.basePrice || 0)}
-                          </p>
-                          <span className="badge-lime text-[8px] py-0 px-1 font-mono">
-                            {item.matchReason === "exact" ? "EXACT" : item.matchReason === "prefix" ? "PREFIX" : "FUZZY"}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {item.basePrice && (
+                          <span className="font-display font-bold text-xs text-[#E31837]">
+                            {formatINR(item.basePrice)}
                           </span>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
+                        )}
+                        <ChevronRight className="w-4 h-4 text-gray-400" />
+                      </div>
+                    </Link>
+                  ))
                 )}
               </div>
             )}
-            <div className="mt-4 pt-4 border-t border-ink/20 flex flex-wrap gap-2 text-xs font-mono">
-              <span className="text-ink-muted">Quick Tags:</span>
-              <button
-                type="button"
-                onClick={() => { setSearchOpen(false); navigate("/shop?category=collectibles"); }}
-                className="hover:underline text-coral font-bold"
-              >
-                #collectibles
-              </button>
-              <button
-                type="button"
-                onClick={() => { setSearchOpen(false); navigate("/shop?category=desk-objects"); }}
-                className="hover:underline text-coral font-bold"
-              >
-                #desk-objects
-              </button>
-              <button
-                type="button"
-                onClick={() => { setSearchOpen(false); navigate("/shop?category=home-stuff"); }}
-                className="hover:underline text-coral font-bold"
-              >
-                #home-decor
-              </button>
+
+            <div className="mt-4 flex flex-wrap gap-2 text-xs">
+              <span className="text-gray-400 font-semibold self-center">Trending:</span>
+              {["Dragon", "Flexi Rex", "Gear Cube", "Planter", "Cable Dock"].map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  onClick={() => {
+                    setSearchOpen(false);
+                    navigate(`/shop?search=${encodeURIComponent(term)}`);
+                  }}
+                  className="px-3 py-1 bg-gray-100 rounded-full hover:bg-[#E31837] hover:text-white font-semibold transition-colors cursor-pointer"
+                >
+                  {term}
+                </button>
+              ))}
             </div>
           </div>
         </div>
       )}
 
-      {/* ── Mobile Drawer Navigation (Architectural & Fluid) ─────────── */}
+      {/* ── Mobile Slide-Over Menu Drawer ────────────────────────────── */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-ink/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-
-          {/* Drawer content */}
-          <div className="relative w-full max-w-xs bg-cream h-full border-r-2 border-ink shadow-brutal-xl flex flex-col justify-between p-6 z-10 overflow-y-auto animate-in slide-in-from-left duration-200">
+          <div className="relative w-full max-w-xs bg-white h-full shadow-brutal-xl flex flex-col justify-between p-6 z-10 overflow-y-auto">
             <div>
-              <div className="flex items-center justify-between pb-5 border-b-2 border-ink">
-                <Link
-                  to="/"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="font-display font-black text-xl uppercase tracking-tighter"
-                >
-                  THE TOYZ DEPT<span className="text-coral">.</span>
-                </Link>
+              <div className="flex items-center justify-between pb-4 border-b border-gray-200">
+                <span className="font-display font-extrabold text-lg text-ink">
+                  THE TOYZ DEPT<span className="text-[#E31837]">.</span>
+                </span>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-1.5 hover:bg-cream-dark border-2 border-ink shadow-brutal-xs cursor-pointer"
-                  aria-label="Close navigation menu"
+                  className="p-1.5 rounded-full hover:bg-gray-100"
+                  aria-label="Close menu"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Navigation Links */}
-              <nav className="mt-6 flex flex-col gap-2 font-display font-bold text-sm uppercase tracking-wider">
+              <nav className="mt-5 flex flex-col gap-1.5 font-display font-bold text-sm">
+                <Link
+                  to="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2.5 px-3 rounded-xl hover:bg-gray-100 flex items-center justify-between"
+                >
+                  <span>Home</span>
+                  <ArrowRight className="w-4 h-4 text-gray-400" />
+                </Link>
                 <Link
                   to="/shop"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between py-3 px-3 border-2 transition-all ${
-                    isCurrent("/shop")
-                      ? "bg-ink text-lime border-ink shadow-brutal-xs"
-                      : "bg-cream-light text-ink border-ink/30 hover:bg-lime hover:border-ink"
-                  }`}
+                  className="py-2.5 px-3 rounded-xl hover:bg-gray-100 flex items-center justify-between"
                 >
-                  <span>Store Drops</span>
-                  <span className="badge-lime text-[10px] font-mono">12 Drops</span>
+                  <span>All 3D Drops</span>
+                  <ArrowRight className="w-4 h-4 text-gray-400" />
                 </Link>
-
                 <Link
                   to="/shop?category=collectibles"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between py-3 px-3 border-2 transition-all ${
-                    isCurrent("/shop", "category=collectibles")
-                      ? "bg-ink text-lime border-ink shadow-brutal-xs"
-                      : "bg-cream-light text-ink border-ink/30 hover:bg-lime hover:border-ink"
-                  }`}
+                  className="py-2.5 px-3 rounded-xl hover:bg-gray-100 flex items-center justify-between"
                 >
-                  <span>🐉 Collectibles</span>
-                  <ChevronRight className="w-4 h-4 text-ink-muted" />
+                  <span>Collectibles & Dragons</span>
+                  <ArrowRight className="w-4 h-4 text-gray-400" />
                 </Link>
-
                 <Link
                   to="/shop?category=desk-objects"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between py-3 px-3 border-2 transition-all ${
-                    isCurrent("/shop", "category=desk-objects")
-                      ? "bg-ink text-lime border-ink shadow-brutal-xs"
-                      : "bg-cream-light text-ink border-ink/30 hover:bg-lime hover:border-ink"
-                  }`}
+                  className="py-2.5 px-3 rounded-xl hover:bg-gray-100 flex items-center justify-between"
                 >
-                  <span>⚡ Desk Gear</span>
-                  <ChevronRight className="w-4 h-4 text-ink-muted" />
+                  <span>Desk Gear & Fidgets</span>
+                  <ArrowRight className="w-4 h-4 text-gray-400" />
                 </Link>
-
                 <Link
-                  to="/about"
+                  to="/shop?category=home-stuff"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between py-3 px-3 border-2 transition-all ${
-                    isCurrent("/about")
-                      ? "bg-ink text-lime border-ink shadow-brutal-xs"
-                      : "bg-cream-light text-ink border-ink/30 hover:bg-lime hover:border-ink"
-                  }`}
+                  className="py-2.5 px-3 rounded-xl hover:bg-gray-100 flex items-center justify-between"
                 >
-                  <span>Our Studio</span>
-                  <ChevronRight className="w-4 h-4 text-ink-muted" />
+                  <span>Home Decor</span>
+                  <ArrowRight className="w-4 h-4 text-gray-400" />
                 </Link>
-
-                <Link
-                  to="/track-order"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between py-3 px-3 border-2 transition-all ${
-                    isCurrent("/track-order")
-                      ? "bg-ink text-lime border-ink shadow-brutal-xs"
-                      : "bg-cream-light text-ink border-ink/30 hover:bg-lime hover:border-ink"
-                  }`}
-                >
-                  <span>Track Drop</span>
-                  <ChevronRight className="w-4 h-4 text-ink-muted" />
-                </Link>
-
                 <Link
                   to="/survey"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between py-3 px-3 bg-lime/30 border-2 border-ink text-ink font-bold transition-all shadow-brutal-xs hover:bg-lime"
+                  className="py-2.5 px-3 rounded-xl bg-[#FFE600] text-ink flex items-center justify-between"
                 >
-                  <span className="flex items-center gap-2">
-                    <span>🎁</span>
-                    <span>Win A Free Drop</span>
-                  </span>
-                  <span className="badge-coral text-[9px] font-mono">GIVEAWAY</span>
+                  <span>🎁 Win A Free Drop!</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/track-order"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2.5 px-3 rounded-xl hover:bg-gray-100 flex items-center justify-between"
+                >
+                  <span>Track Your Order</span>
+                  <ArrowRight className="w-4 h-4 text-gray-400" />
+                </Link>
+                <Link
+                  to="/contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2.5 px-3 rounded-xl hover:bg-gray-100 flex items-center justify-between"
+                >
+                  <span>Bulk Inquiry / Support</span>
+                  <ArrowRight className="w-4 h-4 text-gray-400" />
                 </Link>
               </nav>
-
-              {/* Quick Department Tags */}
-              <div className="mt-6 pt-4 border-t border-ink/20 space-y-2">
-                <p className="font-mono text-[10px] uppercase font-bold text-ink-muted">Quick Departments</p>
-                <div className="flex flex-wrap gap-1.5 font-mono text-xs">
-                  <Link
-                    to="/shop?category=collectibles"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-2.5 py-1 bg-cream-light border border-ink text-ink hover:bg-lime text-[11px] font-bold"
-                  >
-                    🐉 Dragons
-                  </Link>
-                  <Link
-                    to="/shop?category=desk-objects"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-2.5 py-1 bg-cream-light border border-ink text-ink hover:bg-lime text-[11px] font-bold"
-                  >
-                    ⚡ Fidgets
-                  </Link>
-                  <Link
-                    to="/shop?category=home-stuff"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="px-2.5 py-1 bg-cream-light border border-ink text-ink hover:bg-lime text-[11px] font-bold"
-                  >
-                    🏠 Monoliths
-                  </Link>
-                </div>
-              </div>
             </div>
 
-            {/* Bottom Account & System Links */}
-            <div className="pt-6 border-t-2 border-ink space-y-2">
-              {isAdmin && (
-                <Link
-                  to="/admin"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="btn-dark w-full text-xs flex items-center justify-center gap-2 mb-2"
-                >
-                  <Shield className="w-4 h-4 text-lime" />
-                  Admin Dashboard
-                </Link>
-              )}
-
+            <div className="pt-5 border-t border-gray-200 space-y-2.5">
               {user ? (
-                <div className="space-y-1.5 font-mono text-xs">
-                  <div className="p-2.5 bg-cream-light border border-ink mb-2">
-                    <p className="font-bold text-ink uppercase truncate">
-                      {user.firstName} {user.lastName || ""}
-                    </p>
-                    <p className="text-[10px] text-ink-muted truncate">{user.email}</p>
-                  </div>
-
+                <>
                   <Link
-                    to="/account?tab=orders"
+                    to="/account"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between p-2 bg-cream hover:bg-lime border border-ink/40 font-bold uppercase transition-colors"
+                    className="btn-primary w-full text-xs"
                   >
-                    <span className="flex items-center gap-2">
-                      <Package className="w-4 h-4" /> My Orders & Invoices
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
+                    My Account ({accountDisplayName})
                   </Link>
-
-                  <Link
-                    to="/account?tab=wishlist"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between p-2 bg-cream hover:bg-lime border border-ink/40 font-bold uppercase transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Heart className="w-4 h-4 text-coral" /> Saved Wishlist
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5 text-ink-muted" />
-                  </Link>
-
                   <button
                     onClick={() => {
                       logout();
                       setMobileMenuOpen(false);
                     }}
-                    className="w-full text-center text-xs font-mono font-bold uppercase text-coral hover:bg-coral hover:text-cream border border-coral py-2 mt-2 transition-colors cursor-pointer"
+                    className="btn-secondary w-full text-xs text-[#E31837]"
                   >
                     Sign Out
                   </button>
-                </div>
+                </>
               ) : (
                 <Link
                   to="/login"
