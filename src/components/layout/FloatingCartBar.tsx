@@ -31,7 +31,7 @@ export function FloatingCartBar() {
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-24px)] sm:w-auto max-w-md pointer-events-auto print:hidden">
-      <div className="bg-white/98 backdrop-blur-md border-2 border-gray-200 rounded-full shadow-brutal-xl p-1.5 pl-4 flex items-center justify-between gap-3">
+      <div className="bg-white border-2 border-gray-200 rounded-full shadow-brutal-xl p-1.5 pl-4 flex items-center justify-between gap-3">
         {/* Progress Details */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-display font-bold text-ink truncate">

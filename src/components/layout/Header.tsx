@@ -176,7 +176,7 @@ export function Header() {
       </div>
 
       {/* ── Main Navigation Header ───────────────────────────────────── */}
-      <header className="sticky top-0 z-40 bg-white/98 backdrop-blur-md border-b border-gray-200 transition-all">
+      <header className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-xs transition-all">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16 gap-3">
             {/* Left: Mobile Trigger + Brand Icon & Name */}

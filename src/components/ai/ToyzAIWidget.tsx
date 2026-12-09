@@ -39,7 +39,7 @@ export function ToyzAIWidget() {
     {
       role: "assistant",
       content:
-        "Namaste! I'm **ToyzBot** from THE TOYZ DEPT. Looking for an articulated dragon, need order tracking, or want a gift recommendation? Ask me anything!",
+        "Namaste! I'm ToyzBot from THE TOYZ DEPT. Looking for an articulated dragon, need order tracking, or want a gift recommendation? Ask me anything!",
       time: "Just now",
     },
   ]);
